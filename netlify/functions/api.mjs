@@ -27,9 +27,9 @@ async function getCampaign(slug) {
 }
 async function authed(req, slug) {
   const c = await getCampaign(slug);
-  if (!c) return { error: fail("Campaign not found", 404) };
+  if (!c) return { error: fail("Kampanye tidak ditemukan", 404) };
   const token = req.headers.get("x-manage-token") || "";
-  if (!token || (await sha256(token)) !== c.tokenHash) return { error: fail("Invalid manage link", 403) };
+  if (!token || (await sha256(token)) !== c.tokenHash) return { error: fail("Tautan kelola tidak valid", 403) };
   return { c };
 }
 const publicView = (c) => ({
@@ -44,8 +44,8 @@ const privateView = (c) => {
 
 async function readBinary(req, max) {
   const buf = new Uint8Array(await req.arrayBuffer());
-  if (buf.length > max) return { error: fail("File is too large (max " + Math.round(max / 1024) + " KB)", 413) };
-  if (!isPng(buf)) return { error: fail("File must be a PNG image") };
+  if (buf.length > max) return { error: fail("File terlalu besar (maks. " + Math.round(max / 1024) + " KB)", 413) };
+  if (!isPng(buf)) return { error: fail("File harus berupa gambar PNG") };
   return { buf };
 }
 
@@ -57,20 +57,20 @@ export default async (req) => {
     // GET /api/slug-check?slug=
     if (parts[0] === "slug-check" && method === "GET") {
       const slug = (url.searchParams.get("slug") || "").toLowerCase();
-      if (!SLUG_RE.test(slug)) return json({ available: false, reason: "Use 3-40 letters, numbers or hyphens" });
-      if (RESERVED.has(slug)) return json({ available: false, reason: "This link is reserved" });
+      if (!SLUG_RE.test(slug)) return json({ available: false, reason: "Gunakan 3-40 huruf, angka, atau tanda hubung" });
+      if (RESERVED.has(slug)) return json({ available: false, reason: "Tautan ini dicadangkan" });
       return json({ available: !(await getCampaign(slug)) });
     }
 
     // POST /api/campaigns  (create draft)
     if (parts[0] === "campaigns" && parts.length === 1 && method === "POST") {
       const b = await req.json().catch(() => null);
-      if (!b) return fail("Invalid request");
+      if (!b) return fail("Permintaan tidak valid");
       const slug = clean(b.slug, 40).toLowerCase();
-      if (!SLUG_RE.test(slug) || RESERVED.has(slug)) return fail("This link is not allowed");
-      if (await getCampaign(slug)) return fail("This link is already taken", 409);
+      if (!SLUG_RE.test(slug) || RESERVED.has(slug)) return fail("Tautan ini tidak diizinkan");
+      if (await getCampaign(slug)) return fail("Tautan ini sudah dipakai", 409);
       const title = clean(b.title, 80);
-      if (title.length < 3) return fail("Title is too short");
+      if (title.length < 3) return fail("Judul terlalu pendek");
       const token = newToken();
       const now = new Date().toISOString();
       const c = {
@@ -97,7 +97,7 @@ export default async (req) => {
       // GET /api/campaigns/:slug  (public)
       if (!sub && method === "GET") {
         const c = await getCampaign(slug);
-        if (!c || c.status === "draft") return fail("Campaign not found", 404);
+        if (!c || c.status === "draft") return fail("Kampanye tidak ditemukan", 404);
         return json(publicView(c));
       }
       // PATCH details
@@ -105,7 +105,7 @@ export default async (req) => {
         const a = await authed(req, slug); if (a.error) return a.error;
         const b = await req.json().catch(() => ({}));
         const c = a.c;
-        if (b.title !== undefined) { const t = clean(b.title, 80); if (t.length < 3) return fail("Title is too short"); c.title = t; }
+        if (b.title !== undefined) { const t = clean(b.title, 80); if (t.length < 3) return fail("Judul terlalu pendek"); c.title = t; }
         if (b.description !== undefined) c.description = clean(b.description, 400);
         if (b.caption !== undefined) c.caption = clean(b.caption, 300);
         if (b.organiser !== undefined) c.organiser = clean(b.organiser, 80);
@@ -135,7 +135,7 @@ export default async (req) => {
       if (sub === "stickers" && parts[3] !== undefined && method === "PUT") {
         const a = await authed(req, slug); if (a.error) return a.error;
         const i = Number(parts[3]);
-        if (!Number.isInteger(i) || i < 0 || i >= LIMITS.maxStickers) return fail("Sticker slot out of range");
+        if (!Number.isInteger(i) || i < 0 || i >= LIMITS.maxStickers) return fail("Nomor stiker di luar batas");
         const r = await readBinary(req, LIMITS.sticker); if (r.error) return r.error;
         await assets().set(slug + "/s/" + i, r.buf);
         a.c.stickerCount = Math.max(a.c.stickerCount, i + 1); a.c.updatedAt = new Date().toISOString();
@@ -155,8 +155,8 @@ export default async (req) => {
         const a = await authed(req, slug); if (a.error) return a.error;
         const b = await req.json().catch(() => ({}));
         let next = sub === "publish" ? "live" : b.status;
-        if (!["live", "paused"].includes(next)) return fail("Invalid status");
-        if (next === "live" && !a.c.hasFrame) return fail("Upload a frame before publishing");
+        if (!["live", "paused"].includes(next)) return fail("Status tidak valid");
+        if (next === "live" && !a.c.hasFrame) return fail("Unggah frame sebelum menerbitkan");
         a.c.status = next; a.c.updatedAt = new Date().toISOString();
         await campaigns().setJSON(slug, a.c);
         return json(privateView(a.c));
@@ -169,7 +169,7 @@ export default async (req) => {
       // POST count (supporter downloaded)
       if (sub === "count" && method === "POST") {
         const c = await getCampaign(slug);
-        if (!c || c.status !== "live") return fail("Campaign not available", 404);
+        if (!c || c.status !== "live") return fail("Kampanye tidak tersedia", 404);
         const b = await req.json().catch(() => ({}));
         c.downloads += 1; if (b.first) c.supporters += 1;
         await campaigns().setJSON(slug, c);
@@ -178,7 +178,7 @@ export default async (req) => {
       // POST report
       if (sub === "report" && method === "POST") {
         const c = await getCampaign(slug);
-        if (!c || c.status === "draft") return fail("Campaign not found", 404);
+        if (!c || c.status === "draft") return fail("Kampanye tidak ditemukan", 404);
         const b = await req.json().catch(() => ({}));
         c.reports += 1;
         c.reportLog = [...(c.reportLog || []), { at: new Date().toISOString(), reason: clean(b.reason, 200) }].slice(-50);
@@ -191,20 +191,20 @@ export default async (req) => {
     if (parts[0] === "assets" && parts[1] && method === "GET") {
       const slug = parts[1].toLowerCase();
       const c = await getCampaign(slug);
-      if (!c) return fail("Not found", 404);
+      if (!c) return fail("Tidak ditemukan", 404);
       if (c.status === "draft") {
         const a = await authed(req, slug); if (a.error) return a.error;
       }
       const key = parts[2] === "frame" ? slug + "/frame" : parts[2] === "s" && /^\d+$/.test(parts[3] || "") ? slug + "/s/" + parts[3] : null;
-      if (!key) return fail("Not found", 404);
+      if (!key) return fail("Tidak ditemukan", 404);
       const buf = await assets().get(key, { type: "arrayBuffer" });
-      if (!buf) return fail("Not found", 404);
+      if (!buf) return fail("Tidak ditemukan", 404);
       return new Response(buf, { headers: { "content-type": "image/png", "cache-control": "public, max-age=31536000, immutable" } });
     }
 
-    return fail("Not found", 404);
+    return fail("Tidak ditemukan", 404);
   } catch (e) {
     console.error(e);
-    return fail("Server error", 500);
+    return fail("Terjadi kesalahan server", 500);
   }
 };

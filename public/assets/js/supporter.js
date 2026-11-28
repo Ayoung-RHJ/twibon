@@ -11,14 +11,14 @@
 
   /* ---------- load ---------- */
   async function init() {
-    if (!slug) return msg('Campaign not found', 'This link may be wrong.');
+    if (!slug) return msg('Campaign not found', 'Tautan ini mungkin salah.');
     let c;
     try { c = await api('/campaigns/' + encodeURIComponent(slug)); }
-    catch (e) { return msg('Campaign not found', 'This link may be wrong or the campaign was removed.'); }
-    if (c.status !== 'live') return msg('Campaign paused', 'The organiser has paused this campaign. Please check again later.');
+    catch (e) { return msg('Campaign not found', 'Tautan ini mungkin salah atau kampanye sudah dihapus.'); }
+    if (c.status !== 'live') return msg('Campaign paused', 'Penyelenggara menjeda kampanye ini. Silakan cek lagi nanti.');
     S.c = c; document.title = c.title + ' - Twibbon';
     const v = '?v=' + encodeURIComponent(c.updatedAt || '');
-    try { S.frame = await TW.loadImage('/api/assets/' + slug + '/frame' + v); } catch (e) { return msg('Campaign unavailable', 'The frame could not be loaded.'); }
+    try { S.frame = await TW.loadImage('/api/assets/' + slug + '/frame' + v); } catch (e) { return msg('Campaign unavailable', 'Frame tidak dapat dimuat.'); }
     S.W = S.frame.naturalWidth; S.H = S.frame.naturalHeight;
     const list = [];
     for (let i = 0; i < c.stickerCount; i++) list.push(TW.loadImage('/api/assets/' + slug + '/s/' + i + v).then(img => ({ img, url: '/api/assets/' + slug + '/s/' + i + v })).catch(() => null));
@@ -42,14 +42,14 @@
   const cv = $('#cv'), ctx = cv.getContext('2d');
   function startEdit(file) {
     if (!file) return;
-    if (!/^image\//.test(file.type)) return toast('Please choose an image');
+    if (!/^image\//.test(file.type)) return toast('Silakan pilih gambar');
     TW.fileImage(file).then(img => {
       const sc = Math.max(S.W / img.naturalWidth, S.H / img.naturalHeight);
       S.photo = { img, x: S.W / 2, y: S.H / 2, base: sc, k: 1, rot: 0, flip: false };
       S.items = []; S.sel = null; S.tab = 'move';
       cv.width = S.W; cv.height = S.H;
       buildTray(); setTab('move'); show('v-edit'); render(); window.scrollTo(0, 0);
-    }).catch(() => toast('This photo could not be opened. Try another one.'));
+    }).catch(() => toast('Foto ini tidak dapat dibuka. Coba foto lain.'));
   }
   ['pick', 'cam'].forEach(id => $('#' + id).addEventListener('change', e => { startEdit(e.target.files[0]); e.target.value = ''; }));
   $('#backBtn').addEventListener('click', () => show('v-land'));
@@ -128,9 +128,9 @@
   });
   $('#r2').addEventListener('input', e => { const v = +e.target.value; if (S.sel) S.sel.rot = v; else S.photo.rot = v; render(); });
   $('#addTxt').addEventListener('click', () => {
-    const t = $('#txt').value.trim(); if (!t) return toast('Type some text first');
+    const t = $('#txt').value.trim(); if (!t) return toast('Ketik teks terlebih dahulu');
     const it = { kind: 'text', text: t.slice(0, 30), x: S.W / 2, y: S.H * 0.78, fs: S.W * 0.07, rot: 0, color: S.color };
-    S.items.push(it); S.sel = it; $('#txt').value = ''; $('#txtPrev').textContent = 'Proud to join!'; show('v-edit'); setTab('stickers'); window.scrollTo(0, 0);
+    S.items.push(it); S.sel = it; $('#txt').value = ''; $('#txtPrev').textContent = 'Bangga ikut serta!'; show('v-edit'); setTab('stickers'); window.scrollTo(0, 0);
   });
   $('#flip').addEventListener('click', () => { S.photo.flip = !S.photo.flip; render(); });
   $('#reset').addEventListener('click', () => { Object.assign(S.photo, { x: S.W / 2, y: S.H / 2, k: 1, rot: 0, flip: false }); S.sel = null; syncControls(); render(); });
@@ -159,7 +159,7 @@
   }
   $('#pickPills').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) openPick(b.dataset.g); });
   $('#pickBack').addEventListener('click', () => { show('v-edit'); window.scrollTo(0, 0); });
-  $('#txt').addEventListener('input', e => { $('#txtPrev').textContent = e.target.value || 'Proud to join!'; });
+  $('#txt').addEventListener('input', e => { $('#txtPrev').textContent = e.target.value || 'Bangga ikut serta!'; });
 
   /* ---------- pointer gestures ---------- */
   const ptrs = new Map(); let g = null;
@@ -225,11 +225,11 @@
       const first = !localStorage.getItem(joinedKey());
       let n = null;
       try { const r = await api('/campaigns/' + slug + '/count', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ first }) }); n = r.supporters; if (first) localStorage.setItem(joinedKey(), '1'); } catch (e) { }
-      $('#resNo').textContent = n ? 'Supporter #' + n.toLocaleString() : 'Thank you for joining';
+      $('#resNo').textContent = n ? 'Supporter #' + n.toLocaleString() : 'Terima kasih sudah ikut serta';
       if (n) $('#cCount').textContent = n.toLocaleString();
       const tmp = document.createElement('a'); tmp.href = S.url; tmp.download = name; document.body.appendChild(tmp); tmp.click(); tmp.remove();
       show('v-done'); window.scrollTo(0, 0);
-    } catch (e) { toast('Could not create the image. Try again.'); render(); }
+    } catch (e) { toast('Gambar gagal dibuat. Coba lagi.'); render(); }
     finally { btn.disabled = false; }
   });
 
@@ -242,12 +242,12 @@
     return false;
   }
   $('#shChat').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent(caption()), '_blank', 'noopener'));
-  $('#shStory').addEventListener('click', async () => { if (!(await shareFile())) toast('Download the image, then post it to your story'); });
+  $('#shStory').addEventListener('click', async () => { if (!(await shareFile())) toast('Unduh gambarnya, lalu unggah ke story Anda'); });
   $('#shMore').addEventListener('click', async () => {
     if (await shareFile()) return;
-    if (navigator.share) { try { await navigator.share({ text: caption() }); } catch (e) { } } else copy(caption(), 'Caption and link copied');
+    if (navigator.share) { try { await navigator.share({ text: caption() }); } catch (e) { } } else copy(caption(), 'Caption dan tautan disalin');
   });
-  $('#shLink').addEventListener('click', () => copy(pubUrl(), 'Link copied'));
+  $('#shLink').addEventListener('click', () => copy(pubUrl(), 'Tautan disalin'));
   $('#another').addEventListener('click', () => { show('v-land'); window.scrollTo(0, 0); });
 
   /* ---------- report ---------- */
@@ -256,9 +256,9 @@
   dlg.addEventListener('close', async () => {
     if (dlg.returnValue !== 'send') return;
     const reason = $('#repText').value.trim();
-    if (!reason) return toast('Please describe the problem');
-    try { await api('/campaigns/' + slug + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason }) }); toast('Report sent. Thank you.'); }
-    catch (e) { toast('Could not send the report'); }
+    if (!reason) return toast('Mohon jelaskan masalahnya');
+    try { await api('/campaigns/' + slug + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason }) }); toast('Laporan terkirim. Terima kasih.'); }
+    catch (e) { toast('Laporan gagal dikirim'); }
   });
 
   init();

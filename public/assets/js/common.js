@@ -32,24 +32,24 @@ function alphaStats(img){
 TW.validateFrame=async file=>{
   const checks=[];let img=null,ratio=null,pct=0;
   const png=file.type==='image/png';
-  checks.push({ok:png,label:'PNG with transparency',note:png?'':'Export your frame as PNG with transparency.'});
+  checks.push({ok:png,label:'PNG with transparency',note:png?'':'Ekspor frame Anda sebagai PNG dengan latar transparan.'});
   const sizeOk=file.size<=TW.LIMITS.frameBytes;
-  checks.push({ok:sizeOk,label:'File size '+TW.fmt(file.size),note:sizeOk?'':'Maximum is 2 MB. Compress it, then upload again.'});
+  checks.push({ok:sizeOk,label:'File size '+TW.fmt(file.size),note:sizeOk?'':'Maksimal 2 MB. Kompres dahulu, lalu unggah lagi.'});
   if(png){try{img=await TW.fileImage(file)}catch(e){}}
-  if(!img){checks.push({ok:false,label:'Image can be read',note:'The file is damaged or not a real PNG.'});return{ok:false,checks,img:null}}
+  if(!img){checks.push({ok:false,label:'Image can be read',note:'File rusak atau bukan PNG yang valid.'});return{ok:false,checks,img:null}}
   const r=TW.RATIOS.find(r=>r.w===img.naturalWidth&&r.h===img.naturalHeight);ratio=r?r.id:null;
-  checks.push({ok:!!r,label:'Size '+(r?'matches '+r.w+' \u00D7 '+r.h+' ('+r.id+')':img.naturalWidth+' \u00D7 '+img.naturalHeight),note:r?'':'Use 1080x1080 (1:1), 1080x1350 (4:5) or 1080x1920 (9:16).'});
+  checks.push({ok:!!r,label:'Size '+(r?'matches '+r.w+' \u00D7 '+r.h+' ('+r.id+')':img.naturalWidth+' \u00D7 '+img.naturalHeight),note:r?'':'Gunakan 1080x1080 (1:1), 1080x1350 (4:5) atau 1080x1920 (9:16).'});
   const a=alphaStats(img);pct=a.transparent;
   const tOk=a.hasAlpha&&pct>=TW.LIMITS.minTransparent;
-  checks.push({ok:tOk,label:'Centre area is transparent (about '+Math.round(pct*100)+'%)',note:tOk?'':'At least 40% of the frame must be transparent so the supporter photo shows.'});
+  checks.push({ok:tOk,label:'Centre area is transparent (about '+Math.round(pct*100)+'%)',note:tOk?'':'Minimal 40% area frame harus transparan agar foto supporter terlihat.'});
   return{ok:checks.every(c=>c.ok),checks,img,ratio,pct};
 };
 TW.validateSticker=async file=>{
   const errs=[];
-  if(file.type!=='image/png')errs.push('not a PNG');
-  if(file.size>TW.LIMITS.stickerBytes)errs.push('over 500 KB ('+TW.fmt(file.size)+')');
-  let img=null;if(!errs.length){try{img=await TW.fileImage(file)}catch(e){errs.push('cannot be read')}}
-  if(img){if(img.naturalWidth!==TW.LIMITS.stickerSize||img.naturalHeight!==TW.LIMITS.stickerSize)errs.push('must be 512 x 512 (is '+img.naturalWidth+' x '+img.naturalHeight+')');else if(!alphaStats(img).hasAlpha)errs.push('has no transparency')}
+  if(file.type!=='image/png')errs.push('bukan PNG');
+  if(file.size>TW.LIMITS.stickerBytes)errs.push('lebih dari 500 KB ('+TW.fmt(file.size)+')');
+  let img=null;if(!errs.length){try{img=await TW.fileImage(file)}catch(e){errs.push('tidak dapat dibaca')}}
+  if(img){if(img.naturalWidth!==TW.LIMITS.stickerSize||img.naturalHeight!==TW.LIMITS.stickerSize)errs.push('harus 512 x 512 (sekarang '+img.naturalWidth+' x '+img.naturalHeight+')');else if(!alphaStats(img).hasAlpha)errs.push('tidak transparan')}
   return{ok:!errs.length,errs,img};
 };
 

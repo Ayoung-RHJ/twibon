@@ -86,12 +86,12 @@
     const add = url => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.tabIndex = -1; const i = document.createElement('img'); i.alt = ''; i.src = url; b.appendChild(i); t.appendChild(b); };
     state.stickers.forEach(s => add(s.url));
     if ($('#optDefault').checked) state.defaults.forEach(d => add(d.url));
-    if (!t.children.length) t.innerHTML = '<span class="hint">No stickers in the tray.</span>';
+    if (!t.children.length) t.innerHTML = '<span class="hint">Tidak ada stiker.</span>';
   }
   async function onStickers(files) {
     const errs = []; const box = $('#stErrors'); box.innerHTML = '';
     for (const f of files) {
-      if (state.stickers.length >= TW.LIMITS.maxStickers) { errs.push('Only ' + TW.LIMITS.maxStickers + ' stickers are allowed. Extra files were skipped.'); break; }
+      if (state.stickers.length >= TW.LIMITS.maxStickers) { errs.push('Maksimal ' + TW.LIMITS.maxStickers + ' stiker. File selebihnya dilewati.'); break; }
       const r = await TW.validateSticker(f);
       if (r.ok) state.stickers.push({ file: f, url: URL.createObjectURL(f) }); else errs.push(f.name + ': ' + r.errs.join(', '));
     }
@@ -112,15 +112,15 @@
   async function checkSlug() {
     const v = $('#fSlug').value; const msg = $('#slugMsg');
     state.slugOk = false; msg.className = 'hint';
-    if (v.length < 3) { msg.textContent = 'At least 3 letters, numbers or hyphens.'; return; }
-    msg.textContent = 'Checking...';
+    if (v.length < 3) { msg.textContent = 'Minimal 3 huruf, angka, atau tanda hubung.'; return; }
+    msg.textContent = 'Memeriksa...';
     try {
       const r = await api('/slug-check?slug=' + encodeURIComponent(v));
       if ($('#fSlug').value !== v) return;
       state.slugOk = !!r.available;
       msg.className = r.available ? 'ok' : 'err';
-      msg.textContent = r.available ? 'Link is available. ' + location.host + '/t/' + v : (r.reason || 'This link is already taken');
-    } catch (e) { msg.className = 'err'; msg.textContent = 'Could not check the link. Try again.'; }
+      msg.textContent = r.available ? 'Tautan tersedia. ' + location.host + '/t/' + v : (r.reason || 'Tautan ini sudah dipakai');
+    } catch (e) { msg.className = 'err'; msg.textContent = 'Tautan tidak dapat diperiksa. Coba lagi.'; }
   }
   $('#fSlug').addEventListener('input', e => { slugTouched = true; const v = slugify(e.target.value); if (v !== e.target.value) e.target.value = v; clearTimeout(slugTimer); slugTimer = setTimeout(checkSlug, 350); });
   $('#fTitle').addEventListener('input', e => { if (!slugTouched) { $('#fSlug').value = slugify(e.target.value); clearTimeout(slugTimer); slugTimer = setTimeout(checkSlug, 350); } });
@@ -135,17 +135,17 @@
     if (state.publishing) return;
     const msg = $('#pubMsg'); msg.textContent = '';
     const title = $('#fTitle').value.trim(), slug = $('#fSlug').value.trim(), email = $('#fEmail').value.trim();
-    if (title.length < 3) { msg.textContent = 'Please enter a campaign title.'; $('#fTitle').focus(); return; }
-    if (slug.length < 3) { msg.textContent = 'Please choose a public link.'; $('#fSlug').focus(); return; }
-    if (!state.slugOk) { await checkSlug(); if (!state.slugOk) { msg.textContent = 'Please choose an available link.'; $('#fSlug').focus(); return; } }
-    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = 'That email address does not look right.'; $('#fEmail').focus(); return; }
-    if (!$('#fTerms').checked) { msg.textContent = 'Please confirm you own the rights to your artwork.'; return; }
+    if (title.length < 3) { msg.textContent = 'Mohon isi judul kampanye.'; $('#fTitle').focus(); return; }
+    if (slug.length < 3) { msg.textContent = 'Mohon pilih tautan publik.'; $('#fSlug').focus(); return; }
+    if (!state.slugOk) { await checkSlug(); if (!state.slugOk) { msg.textContent = 'Mohon pilih tautan yang tersedia.'; $('#fSlug').focus(); return; } }
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = 'Alamat email tampaknya tidak valid.'; $('#fEmail').focus(); return; }
+    if (!$('#fTerms').checked) { msg.textContent = 'Mohon konfirmasi bahwa Anda memiliki hak atas karya Anda.'; return; }
     const btn = $('#publish'); state.publishing = true; btn.disabled = true;
     const label = btn.innerHTML;
     try {
       let created = state.created;
       if (!created) {
-        btn.textContent = 'Creating...';
+        btn.textContent = 'Membuat...';
         created = state.created = await api('/campaigns', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -156,18 +156,18 @@
         TW.save({ slug: created.slug, title, manage: '/manage/' + created.slug + '/' + created.token });
       }
       const { token } = created;
-      if (!state.frameDone) { btn.textContent = 'Uploading frame...'; await put('/campaigns/' + created.slug + '/frame', state.frameFile, token); state.frameDone = true; }
+      if (!state.frameDone) { btn.textContent = 'Mengunggah frame...'; await put('/campaigns/' + created.slug + '/frame', state.frameFile, token); state.frameDone = true; }
       state.stickersDone = state.stickersDone || 0;
       for (let i = state.stickersDone; i < state.stickers.length; i++) {
-        btn.textContent = 'Uploading stickers ' + (i + 1) + '/' + state.stickers.length + '...';
+        btn.textContent = 'Mengunggah stiker ' + (i + 1) + '/' + state.stickers.length + '...';
         await put('/campaigns/' + created.slug + '/stickers/' + i, state.stickers[i].file, token);
         state.stickersDone = i + 1;
       }
-      btn.textContent = 'Publishing...';
+      btn.textContent = 'Menerbitkan...';
       await api('/campaigns/' + created.slug + '/publish', { method: 'POST', headers: auth(token), body: '{}' });
       showDone(created, title, email);
     } catch (e) {
-      msg.textContent = (e.message || 'Something went wrong') + '. Your work is kept. Press Publish again to retry.';
+      msg.textContent = (e.message || 'Terjadi kesalahan') + '. Data Anda aman. Tekan Publish lagi untuk mencoba ulang.';
       btn.innerHTML = label;
     } finally { state.publishing = false; btn.disabled = false; }
   }
@@ -177,18 +177,18 @@
     state.done = true;
     const c_slug = c.slug; const pub = location.origin + '/t/' + c.slug, man = location.origin + '/manage/' + c.slug + '/' + c.token;
     $('#pubLink').textContent = pub.replace(/^https?:\/\//, ''); $('#manLink').textContent = man.replace(/^https?:\/\//, '');
-    $('#copyPub').onclick = () => copy(pub, 'Public link copied');
-    $('#copyMan').onclick = () => copy(man, 'Manage link copied');
+    $('#copyPub').onclick = () => copy(pub, 'Tautan publik disalin');
+    $('#copyMan').onclick = () => copy(man, 'Tautan kelola disalin');
     $('#openPub').href = pub; $('#goManage').href = man;
     const text = title + ' - add your photo: ' + pub;
     $('#shWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
     $('#shX').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
     $('#mailMan').href = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent('Manage link: ' + title) +
-      '&body=' + encodeURIComponent('Keep this private.\n\nManage your campaign:\n' + man + '\n\nPublic link:\n' + pub);
+      '&body=' + encodeURIComponent('Jaga kerahasiaan tautan ini.\n\nKelola kampanye Anda:\n' + man + '\n\nTautan publik:\n' + pub);
     go(4);
     $('#stepKick').textContent = 'Done'; $('#stepSub').hidden = false;
-    $('#shIg').onclick = e => { e.preventDefault(); copy(pub, 'Link copied. Paste it in Instagram'); };
-    $('#dlQr').onclick = () => { const svg = $('#qr svg'); if (!svg) return toast('QR not ready'); const url = URL.createObjectURL(new Blob([svg.outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')], { type: 'image/svg+xml' })); const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 800; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 800, 800); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, 800, 800); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = c_slug + '-qr.png'; a.click(); }); URL.revokeObjectURL(url); }; img.src = url; };
+    $('#shIg').onclick = e => { e.preventDefault(); copy(pub, 'Tautan disalin. Tempel di Instagram'); };
+    $('#dlQr').onclick = () => { const svg = $('#qr svg'); if (!svg) return toast('QR belum siap'); const url = URL.createObjectURL(new Blob([svg.outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')], { type: 'image/svg+xml' })); const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 800; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 800, 800); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, 800, 800); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = c_slug + '-qr.png'; a.click(); }); URL.revokeObjectURL(url); }; img.src = url; };
     const draw = () => TW.qr($('#qr'), pub);
     if (window.qrcode) draw(); else window.addEventListener('load', draw);
   }
