@@ -4,7 +4,7 @@
   const slug = (location.pathname.match(/^\/t\/([^/]+)/) || [])[1];
   const S = { c: null, frame: null, stickers: [], photo: null, items: [], sel: null, tab: 'move', color: '#FFFFFF', blob: null, url: null, W: 0, H: 0 };
   const COLORS = ['#FFFFFF', '#D4AF37', '#0A0F18', '#F0626B', '#4ADE80', '#5AA9FF'];
-  const views = ['v-msg', 'v-land', 'v-edit', 'v-done'];
+  const views = ['v-msg', 'v-land', 'v-edit', 'v-pick', 'v-done'];
   const show = id => views.forEach(v => { $('#' + v).hidden = v !== id; });
   const msg = (t, d) => { $('#msgTitle').textContent = t; $('#msgText').textContent = d; show('v-msg'); };
   const joinedKey = () => 'tw_joined_' + slug;
@@ -23,21 +23,18 @@
     const list = [];
     for (let i = 0; i < c.stickerCount; i++) list.push(TW.loadImage('/api/assets/' + slug + '/s/' + i + v).then(img => ({ img, url: '/api/assets/' + slug + '/s/' + i + v })).catch(() => null));
     S.stickers = (await Promise.all(list)).filter(Boolean);
-    if (c.flags.defaultStickers) S.stickers = S.stickers.concat(await TW.defaultStickerImages());
+    if (c.flags.defaultStickers) S.stickers = S.stickers.concat((await TW.defaultStickerImages()).map(d => ({ ...d, def: true })));
     $('#cTitle').textContent = c.title;
-    $('#cBy').textContent = c.organiser ? 'by ' + c.organiser : '';
+    $('#cBy').textContent = c.organiser ? 'by ' + c.organiser : ''; $('#cByRow').hidden = !c.organiser;
     $('#cDesc').textContent = c.description || '';
     $('#cCount').textContent = (c.supporters || 0).toLocaleString();
     drawLanding(); show('v-land');
   }
-  function drawLanding() {
+  async function drawLanding() {
     const cv = $('#prev'); cv.width = 300; cv.height = Math.round(300 * S.H / S.W);
-    const x = cv.getContext('2d');
-    const g = x.createLinearGradient(0, 0, cv.width, cv.height); g.addColorStop(0, '#E9EEF6'); g.addColorStop(1, '#BFCBDF'); x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height);
-    const cx = cv.width / 2, s = Math.min(cv.width, cv.height);
-    x.fillStyle = '#2B3A55'; x.beginPath(); x.ellipse(cx, cv.height * .95, s * .42, s * .3, 0, 0, 7); x.fill();
-    x.fillStyle = '#E2B896'; x.fillRect(cx - s * .06, cv.height * .5, s * .12, s * .14); x.beginPath(); x.ellipse(cx, cv.height * .4, s * .17, s * .21, 0, 0, 7); x.fill();
-    x.fillStyle = '#1E2536'; x.beginPath(); x.ellipse(cx, cv.height * .31, s * .18, s * .13, 0, Math.PI, 0); x.fill();
+    const x = cv.getContext('2d'), sp = await TW.samplePhoto();
+    x.fillStyle = '#C9D3E3'; x.fillRect(0, 0, cv.width, cv.height);
+    if (sp) { const sc = Math.max(cv.width / sp.naturalWidth, cv.height / sp.naturalHeight), w = sp.naturalWidth * sc, h = sp.naturalHeight * sc; x.drawImage(sp, (cv.width - w) / 2, (cv.height - h) * 0.3, w, h); }
     x.drawImage(S.frame, 0, 0, cv.width, cv.height);
   }
 
@@ -94,12 +91,10 @@
     S.stickers.forEach(s => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.setAttribute('aria-label', 'Add sticker');
       const i = document.createElement('img'); i.alt = ''; i.src = s.url; b.appendChild(i);
-      b.onclick = () => {
-        const it = { kind: 'sticker', img: s.img, x: S.W / 2, y: S.H / 2, w: S.W * 0.25, rot: 0 };
-        S.items.push(it); S.sel = it; syncControls(); render();
-      };
+      b.onclick = () => { const it = { kind: 'sticker', img: s.img, x: S.W / 2, y: S.H / 2, w: S.W * 0.25, rot: 0 }; S.items.push(it); S.sel = it; syncControls(); render(); };
       t.appendChild(b);
     });
+    const more = document.createElement('button'); more.type = 'button'; more.className = 'tile'; more.setAttribute('aria-label', 'More stickers'); more.innerHTML = TW.icon('plus'); more.style.color = 'var(--gold)'; more.onclick = () => openPick('default'); t.appendChild(more);
     const tabs = $$('#tabs button');
     tabs.find(b => b.dataset.tab === 'stickers').hidden = !S.stickers.length;
     tabs.find(b => b.dataset.tab === 'text').hidden = !S.c.flags.allowText;
@@ -108,11 +103,11 @@
   function setTab(k) {
     S.tab = k;
     $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
-    $('#panel-stickers').hidden = k !== 'stickers'; $('#panel-text').hidden = k !== 'text'; $('#panel-adjust').hidden = k !== 'adjust';
+    $('#panel-stickers').hidden = k !== 'stickers'; $('#panel-adjust').hidden = k !== 'adjust';
     if (k === 'move') S.sel = null;
     syncControls(); render();
   }
-  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.tab === 'text') openPick('text'); else setTab(b.dataset.tab); });
   $('#sw').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; S.color = b.dataset.c;
     $$('#sw button').forEach(x => x.classList.toggle('on', x === b));
@@ -135,13 +130,36 @@
   $('#addTxt').addEventListener('click', () => {
     const t = $('#txt').value.trim(); if (!t) return toast('Type some text first');
     const it = { kind: 'text', text: t.slice(0, 30), x: S.W / 2, y: S.H * 0.78, fs: S.W * 0.07, rot: 0, color: S.color };
-    S.items.push(it); S.sel = it; $('#txt').value = ''; syncControls(); render();
+    S.items.push(it); S.sel = it; $('#txt').value = ''; $('#txtPrev').textContent = 'Proud to join!'; show('v-edit'); setTab('stickers'); window.scrollTo(0, 0);
   });
   $('#flip').addEventListener('click', () => { S.photo.flip = !S.photo.flip; render(); });
   $('#reset').addEventListener('click', () => { Object.assign(S.photo, { x: S.W / 2, y: S.H / 2, k: 1, rot: 0, flip: false }); S.sel = null; syncControls(); render(); });
   $('#rmSel').addEventListener('click', removeSel);
   function removeSel() { if (!S.sel) return; S.items = S.items.filter(i => i !== S.sel); S.sel = null; syncControls(); render(); }
   document.addEventListener('keydown', e => { if (!$('#v-edit').hidden && (e.key === 'Delete' || e.key === 'Backspace') && S.sel && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); removeSel(); } });
+
+  /* ---------- sticker picker screen ---------- */
+  function addSticker(st) {
+    const it = { kind: 'sticker', img: st.img, x: S.W / 2, y: S.H / 2, w: S.W * 0.25, rot: 0 };
+    S.items.push(it); S.sel = it; show('v-edit'); setTab('stickers'); window.scrollTo(0, 0);
+  }
+  function openPick(group) {
+    const hasDef = S.stickers.some(s => s.def), hasPack = S.stickers.some(s => !s.def);
+    const groups = [];
+    if (hasDef) groups.push(['default', 'Default']); if (hasPack) groups.push(['pack', 'Campaign pack']); if (S.c.flags.allowText) groups.push(['text', 'Text']);
+    if (!groups.find(g => g[0] === group)) group = groups.length ? groups[0][0] : 'default';
+    $('#pickPills').innerHTML = groups.map(g => '<button type="button" class="pill' + (g[0] === group ? ' on' : '') + '" data-g="' + g[0] + '">' + g[1] + '</button>').join('');
+    const grid = $('#pickGrid'); grid.innerHTML = '';
+    if (group !== 'text') S.stickers.filter(s => group === 'default' ? s.def : !s.def).forEach(st => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.setAttribute('aria-label', 'Add sticker');
+      const i = document.createElement('img'); i.alt = ''; i.src = st.url; b.appendChild(i); b.onclick = () => addSticker(st); grid.appendChild(b);
+    });
+    grid.hidden = group === 'text'; $('#pickText').hidden = !S.c.flags.allowText;
+    show('v-pick'); window.scrollTo(0, 0);
+  }
+  $('#pickPills').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) openPick(b.dataset.g); });
+  $('#pickBack').addEventListener('click', () => { show('v-edit'); window.scrollTo(0, 0); });
+  $('#txt').addEventListener('input', e => { $('#txtPrev').textContent = e.target.value || 'Proud to join!'; });
 
   /* ---------- pointer gestures ---------- */
   const ptrs = new Map(); let g = null;
@@ -230,7 +248,6 @@
     if (navigator.share) { try { await navigator.share({ text: caption() }); } catch (e) { } } else copy(caption(), 'Caption and link copied');
   });
   $('#shLink').addEventListener('click', () => copy(pubUrl(), 'Link copied'));
-  $('#copyCap').addEventListener('click', () => copy(caption(), 'Caption copied'));
   $('#another').addEventListener('click', () => { show('v-land'); window.scrollTo(0, 0); });
 
   /* ---------- report ---------- */

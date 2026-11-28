@@ -1,7 +1,7 @@
 /* WIRTIX Twibbon - create wizard */
 (function () {
   const { $, $$, api, toast, copy } = TW;
-  const state = { frameFile: null, frameImg: null, ratio: null, stickers: [], step: 1, mode: 'sample', slugOk: false, defaults: [], publishing: false };
+  const state = { sample: null, frameFile: null, frameImg: null, ratio: null, stickers: [], step: 1, mode: 'sample', slugOk: false, defaults: [], publishing: false };
   const STEPS = ['Frame', 'Stickers', 'Details'];
 
   /* ---------- stepper ---------- */
@@ -12,26 +12,23 @@
         '<span class="s ' + cls + '"><span class="n">' + (n < state.step ? '&#10003;' : n) + '</span><span>' + s + '</span></span>';
     }).join('');
   }
-  const TITLES = ['Upload your frame', 'Add stickers', 'Campaign details'];
+  const TITLES = ['Upload your frame', 'Add your sticker pack', 'Campaign details'];
   function go(n) {
     state.step = n;
     ['s1', 's2', 's3', 's4'].forEach((id, i) => { $('#' + id).hidden = i + 1 !== n; });
     $('#stepTitle').textContent = n === 4 ? 'Your campaign is live' : TITLES[n - 1];
     if (n === 4) $('#stepper').hidden = true; else { $('#stepper').hidden = false; drawStepper(); }
-    if (n === 2) drawTray();
+    if (n === 2) { drawTray(); drawPreview($('#pmCv'), 'sample'); }
     if (n === 3) drawPreview($('#detPrev'), 'sample');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /* ---------- sample portrait for previews ---------- */
   function drawSamplePhoto(ctx, W, H) {
-    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#E9EEF6'); g.addColorStop(1, '#BFCBDF');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    const cx = W / 2, s = Math.min(W, H);
-    ctx.fillStyle = '#2B3A55'; ctx.beginPath(); ctx.ellipse(cx, H * 0.95, s * 0.42, s * 0.3, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#E2B896'; ctx.fillRect(cx - s * 0.06, H * 0.5, s * 0.12, s * 0.14);
-    ctx.beginPath(); ctx.ellipse(cx, H * 0.4, s * 0.17, s * 0.21, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#1E2536'; ctx.beginPath(); ctx.ellipse(cx, H * 0.31, s * 0.18, s * 0.13, 0, Math.PI, 0); ctx.fill();
+    const im = state.sample;
+    if (!im) { ctx.fillStyle = '#C9D3E3'; ctx.fillRect(0, 0, W, H); return; }
+    const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+    ctx.drawImage(im, (W - w) / 2, (H - h) * 0.3, w, h);
   }
   function drawPreview(cv, mode) {
     if (!state.frameImg) { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); return; }
@@ -59,6 +56,7 @@
     else { state.frameFile = null; state.frameImg = res.img || null; state.ratio = null; }
     $('#next1').disabled = !res.ok;
     drawPreview($('#framePrev'), state.mode);
+    $$('[data-r]').forEach(p => p.classList.toggle('on', p.dataset.r === state.ratio));
   }
   $('#frameFile').addEventListener('change', e => { onFrame(e.target.files[0]); e.target.value = ''; });
   ['dragover', 'dragenter'].forEach(ev => $('#frameDrop').addEventListener(ev, e => { e.preventDefault(); e.currentTarget.classList.add('over'); }));
@@ -121,11 +119,13 @@
       if ($('#fSlug').value !== v) return;
       state.slugOk = !!r.available;
       msg.className = r.available ? 'ok' : 'err';
-      msg.textContent = r.available ? location.host + '/t/' + v + ' is available' : (r.reason || 'This link is already taken');
+      msg.textContent = r.available ? 'Link is available. ' + location.host + '/t/' + v : (r.reason || 'This link is already taken');
     } catch (e) { msg.className = 'err'; msg.textContent = 'Could not check the link. Try again.'; }
   }
   $('#fSlug').addEventListener('input', e => { slugTouched = true; const v = slugify(e.target.value); if (v !== e.target.value) e.target.value = v; clearTimeout(slugTimer); slugTimer = setTimeout(checkSlug, 350); });
   $('#fTitle').addEventListener('input', e => { if (!slugTouched) { $('#fSlug').value = slugify(e.target.value); clearTimeout(slugTimer); slugTimer = setTimeout(checkSlug, 350); } });
+  const mk = () => { $('#mkTitle').textContent = $('#fTitle').value.trim() || '[Campaign title]'; $('#mkBy').textContent = 'by ' + ($('#fOrg').value.trim() || '[Client name]'); $('#mkDesc').textContent = $('#fDesc').value.trim() || '[Campaign description, 2 lines. Why people should join.]'; };
+  ['fTitle', 'fOrg', 'fDesc'].forEach(id => $('#' + id).addEventListener('input', mk));
   $('#back3').addEventListener('click', () => go(2));
 
   /* ---------- publish ---------- */
@@ -175,8 +175,8 @@
 
   function showDone(c, title, email) {
     state.done = true;
-    const pub = location.origin + '/t/' + c.slug, man = location.origin + '/manage/' + c.slug + '/' + c.token;
-    $('#pubLink').textContent = pub; $('#manLink').textContent = man;
+    const c_slug = c.slug; const pub = location.origin + '/t/' + c.slug, man = location.origin + '/manage/' + c.slug + '/' + c.token;
+    $('#pubLink').textContent = pub.replace(/^https?:\/\//, ''); $('#manLink').textContent = man.replace(/^https?:\/\//, '');
     $('#copyPub').onclick = () => copy(pub, 'Public link copied');
     $('#copyMan').onclick = () => copy(man, 'Manage link copied');
     $('#openPub').href = pub; $('#goManage').href = man;
@@ -186,6 +186,9 @@
     $('#mailMan').href = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent('Manage link: ' + title) +
       '&body=' + encodeURIComponent('Keep this private.\n\nManage your campaign:\n' + man + '\n\nPublic link:\n' + pub);
     go(4);
+    $('#stepKick').textContent = 'Done'; $('#stepSub').hidden = false;
+    $('#shIg').onclick = e => { e.preventDefault(); copy(pub, 'Link copied. Paste it in Instagram'); };
+    $('#dlQr').onclick = () => { const svg = $('#qr svg'); if (!svg) return toast('QR not ready'); const url = URL.createObjectURL(new Blob([svg.outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')], { type: 'image/svg+xml' })); const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 800; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 800, 800); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, 800, 800); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = c_slug + '-qr.png'; a.click(); }); URL.revokeObjectURL(url); }; img.src = url; };
     const draw = () => TW.qr($('#qr'), pub);
     if (window.qrcode) draw(); else window.addEventListener('load', draw);
   }
@@ -193,6 +196,7 @@
   /* ---------- warn before leaving with unsaved work ---------- */
   window.addEventListener('beforeunload', e => { if (state.frameFile && !state.done) { e.preventDefault(); e.returnValue = ''; } });
 
+  TW.samplePhoto().then(im => { state.sample = im; drawPreview($('#framePrev'), state.mode); });
   TW.defaultStickerImages().then(d => { state.defaults = d; if (state.step === 2) drawTray(); });
   drawStepper(); drawPack();
 })();

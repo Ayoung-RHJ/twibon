@@ -17,17 +17,18 @@
     const st = $('#mStatus'); st.textContent = c.status === 'live' ? 'Live' : c.status === 'paused' ? 'Paused' : 'Draft';
     st.className = 'pill' + (c.status === 'live' ? ' on' : '');
     $('#mToggle').textContent = c.status === 'live' ? 'Pause' : 'Resume'; $('#mToggle').hidden = c.status === 'draft';
-    const fr = $('#mFrame'); if (c.hasFrame) fr.src = '/api/assets/' + slug + '/frame' + v; else fr.removeAttribute('src');
+    const fr = $('#mFrame'); if (c.hasFrame) { fr.src = '/api/assets/' + slug + '/frame' + v; $('#mThumb').src = fr.src; } else fr.removeAttribute('src');
+    $('#mFrameName').textContent = slug + '-frame.png'; $('#mFrameMeta').textContent = 'Ratio ' + c.ratio;
     $('#mPackTitle').textContent = 'Sticker pack · ' + c.stickerCount + ' of ' + TW.LIMITS.maxStickers;
     const box = $('#mThumbs'); box.innerHTML = '';
     for (let i = 0; i < c.stickerCount; i++) {
-      const d = document.createElement('div'); d.className = 'thumb'; d.innerHTML = '<div class="im"><img alt=""></div>';
+      const d = document.createElement('div'); d.className = 'tile'; d.style.cssText = 'width:100%;height:auto;aspect-ratio:1;cursor:default'; d.innerHTML = '<img alt="" style="width:62%;height:62%">';
       d.querySelector('img').src = '/api/assets/' + slug + '/s/' + i + v; box.appendChild(d);
     }
     if (!c.stickerCount) box.innerHTML = '<span class="hint">No custom stickers.</span>';
     $('#oDefault').checked = !!c.flags.defaultStickers; $('#oText').checked = !!c.flags.allowText; $('#oTransform').checked = c.flags.allowTransform !== false;
     const pub = location.origin + '/t/' + slug;
-    $('#mLink').textContent = pub; $('#mOpen').href = pub; TW.qr($('#mQr'), pub);
+    $('#mLink').textContent = pub.replace(/^https?:\/\//, ''); $('#mOpen').href = pub;
     $('#eTitle').value = c.title; $('#eDesc').value = c.description || ''; $('#eCap').value = c.caption || ''; $('#eOrg').value = c.organiser || '';
   }
   async function load() {
@@ -42,10 +43,11 @@
     try { fill(await api('/campaigns/' + slug + '/status', { method: 'POST', headers: H, body: JSON.stringify({ status: C.status === 'live' ? 'paused' : 'live' }) })); toast(C.status === 'live' ? 'Campaign is live' : 'Campaign paused'); }
     catch (e) { toast(e.message); }
   });
-  ['oDefault', 'oText', 'oTransform'].forEach(id => $('#' + id).addEventListener('change', () => patch({ flags: flags() }, 'Saved').catch(e => toast(e.message))));
+  $('#mEdit').addEventListener('click', () => { $('#mSaveMsg').textContent = ''; $('#eDlg').showModal(); });
+  $('#eCancel').addEventListener('click', () => { $('#eDlg').close(); fill(C); });
   $('#mSave').addEventListener('click', async () => {
     const msg = $('#mSaveMsg'); msg.textContent = '';
-    try { await patch({ title: $('#eTitle').value, description: $('#eDesc').value, caption: $('#eCap').value, organiser: $('#eOrg').value }, 'Changes saved'); }
+    try { await patch({ title: $('#eTitle').value, description: $('#eDesc').value, caption: $('#eCap').value, organiser: $('#eOrg').value, flags: flags() }, 'Changes saved'); $('#eDlg').close(); }
     catch (e) { msg.className = 'err'; msg.textContent = e.message; }
   });
 
@@ -78,6 +80,20 @@
       }
       msg.className = 'ok'; msg.textContent = 'Pack replaced'; await load();
     } catch (err) { msg.className = 'err'; msg.textContent = err.message + '. Upload the pack again.'; await load(); }
+  });
+
+
+  $('#mAddFiles').addEventListener('change', async e => {
+    const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+    const msg = $('#mPackMsg'); msg.className = 'hint';
+    if (C.stickerCount + files.length > TW.LIMITS.maxStickers) { msg.className = 'err'; msg.textContent = 'Maximum ' + TW.LIMITS.maxStickers + ' stickers. You have ' + C.stickerCount + '.'; return; }
+    const bad = [];
+    for (const f of files) { const r = await TW.validateSticker(f); if (!r.ok) bad.push(f.name + ': ' + r.errs.join(', ')); }
+    if (bad.length) { msg.className = 'err'; msg.textContent = 'Nothing was added. ' + bad.join(' | '); return; }
+    try {
+      for (let i = 0; i < files.length; i++) { msg.textContent = 'Uploading ' + (i + 1) + '/' + files.length + '...'; await api('/campaigns/' + slug + '/stickers/' + (C.stickerCount + i), { method: 'PUT', headers: { 'X-Manage-Token': token, 'Content-Type': 'image/png' }, body: files[i] }); }
+      msg.className = 'ok'; msg.textContent = 'Stickers added'; await load();
+    } catch (err) { msg.className = 'err'; msg.textContent = err.message; await load(); }
   });
 
   $('#mDelete').addEventListener('click', async () => {

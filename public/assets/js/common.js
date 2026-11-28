@@ -4,7 +4,7 @@ const TW=window.TW={};
 TW.$=(s,r=document)=>r.querySelector(s);
 TW.$$=(s,r=document)=>[...r.querySelectorAll(s)];
 TW.RATIOS=[{id:'1:1',w:1080,h:1080},{id:'4:5',w:1080,h:1350},{id:'9:16',w:1080,h:1920}];
-TW.LIMITS={frameBytes:2*1024*1024,stickerBytes:500*1024,stickerSize:512,maxStickers:20,minTransparent:0.55};
+TW.LIMITS={frameBytes:2*1024*1024,stickerBytes:500*1024,stickerSize:512,maxStickers:20,minTransparent:0.40};
 TW.ICONS={upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>',move:'<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>',smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',frame:'<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/>'};
 TW.icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TW.ICONS[n]+'</svg>';
 TW.api=async(path,opts={})=>{
@@ -19,6 +19,7 @@ TW.copy=async(text,msg)=>{try{await navigator.clipboard.writeText(text)}catch(e)
 TW.qr=(el,text)=>{el.innerHTML='';if(!window.qrcode){el.textContent='QR unavailable';return}const q=qrcode(0,'M');q.addData(text);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})};
 TW.saved=()=>{try{return JSON.parse(localStorage.getItem('tw_campaigns')||'[]')}catch(e){return[]}};
 TW.save=(c)=>{const l=TW.saved().filter(x=>x.slug!==c.slug);l.unshift(c);localStorage.setItem('tw_campaigns',JSON.stringify(l.slice(0,30)))};
+TW.samplePhoto=()=>TW._sp||(TW._sp=TW.loadImage('/assets/img/sample.jpg').catch(()=>null));
 TW.unsave=slug=>localStorage.setItem('tw_campaigns',JSON.stringify(TW.saved().filter(x=>x.slug!==slug)));
 
 /* transparency ratio of an image (share of pixels with alpha < 16) */
@@ -31,16 +32,16 @@ function alphaStats(img){
 TW.validateFrame=async file=>{
   const checks=[];let img=null,ratio=null,pct=0;
   const png=file.type==='image/png';
-  checks.push({ok:png,label:'PNG file',note:png?'':'Export your frame as PNG with transparency.'});
+  checks.push({ok:png,label:'PNG with transparency',note:png?'':'Export your frame as PNG with transparency.'});
   const sizeOk=file.size<=TW.LIMITS.frameBytes;
   checks.push({ok:sizeOk,label:'File size '+TW.fmt(file.size),note:sizeOk?'':'Maximum is 2 MB. Compress it, then upload again.'});
   if(png){try{img=await TW.fileImage(file)}catch(e){}}
   if(!img){checks.push({ok:false,label:'Image can be read',note:'The file is damaged or not a real PNG.'});return{ok:false,checks,img:null}}
   const r=TW.RATIOS.find(r=>r.w===img.naturalWidth&&r.h===img.naturalHeight);ratio=r?r.id:null;
-  checks.push({ok:!!r,label:'Size '+img.naturalWidth+' x '+img.naturalHeight+(r?' ('+r.id+')':''),note:r?'':'Use 1080x1080 (1:1), 1080x1350 (4:5) or 1080x1920 (9:16).'});
+  checks.push({ok:!!r,label:'Size '+(r?'matches '+r.w+' \u00D7 '+r.h+' ('+r.id+')':img.naturalWidth+' \u00D7 '+img.naturalHeight),note:r?'':'Use 1080x1080 (1:1), 1080x1350 (4:5) or 1080x1920 (9:16).'});
   const a=alphaStats(img);pct=a.transparent;
   const tOk=a.hasAlpha&&pct>=TW.LIMITS.minTransparent;
-  checks.push({ok:tOk,label:'Transparent area about '+Math.round(pct*100)+'%',note:tOk?'':'At least 55% of the frame must be transparent so the supporter photo shows.'});
+  checks.push({ok:tOk,label:'Centre area is transparent (about '+Math.round(pct*100)+'%)',note:tOk?'':'At least 40% of the frame must be transparent so the supporter photo shows.'});
   return{ok:checks.every(c=>c.ok),checks,img,ratio,pct};
 };
 TW.validateSticker=async file=>{
