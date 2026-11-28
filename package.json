@@ -1,0 +1,10 @@
+{
+  "name": "wirtix-twibbon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WIRTIX Twibbon - self-serve photo frame campaigns",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

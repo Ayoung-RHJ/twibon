@@ -1,0 +1,198 @@
+/* WIRTIX Twibbon - create wizard */
+(function () {
+  const { $, $$, api, toast, copy } = TW;
+  const state = { frameFile: null, frameImg: null, ratio: null, stickers: [], step: 1, mode: 'sample', slugOk: false, defaults: [], publishing: false };
+  const STEPS = ['Frame', 'Stickers', 'Details'];
+
+  /* ---------- stepper ---------- */
+  function drawStepper() {
+    $('#stepper').innerHTML = STEPS.map((s, i) => {
+      const n = i + 1, cls = n === state.step ? 'on' : n < state.step ? 'done' : '';
+      return (i ? '<span class="ln ' + (n <= state.step ? 'on' : '') + '"></span>' : '') +
+        '<span class="s ' + cls + '"><span class="n">' + (n < state.step ? '&#10003;' : n) + '</span><span>' + s + '</span></span>';
+    }).join('');
+  }
+  const TITLES = ['Upload your frame', 'Add stickers', 'Campaign details'];
+  function go(n) {
+    state.step = n;
+    ['s1', 's2', 's3', 's4'].forEach((id, i) => { $('#' + id).hidden = i + 1 !== n; });
+    $('#stepTitle').textContent = n === 4 ? 'Your campaign is live' : TITLES[n - 1];
+    if (n === 4) $('#stepper').hidden = true; else { $('#stepper').hidden = false; drawStepper(); }
+    if (n === 2) drawTray();
+    if (n === 3) drawPreview($('#detPrev'), 'sample');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- sample portrait for previews ---------- */
+  function drawSamplePhoto(ctx, W, H) {
+    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#E9EEF6'); g.addColorStop(1, '#BFCBDF');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const cx = W / 2, s = Math.min(W, H);
+    ctx.fillStyle = '#2B3A55'; ctx.beginPath(); ctx.ellipse(cx, H * 0.95, s * 0.42, s * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#E2B896'; ctx.fillRect(cx - s * 0.06, H * 0.5, s * 0.12, s * 0.14);
+    ctx.beginPath(); ctx.ellipse(cx, H * 0.4, s * 0.17, s * 0.21, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1E2536'; ctx.beginPath(); ctx.ellipse(cx, H * 0.31, s * 0.18, s * 0.13, 0, Math.PI, 0); ctx.fill();
+  }
+  function drawPreview(cv, mode) {
+    if (!state.frameImg) { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); return; }
+    const r = state.frameImg.naturalHeight / state.frameImg.naturalWidth;
+    cv.width = 360; cv.height = Math.round(360 * r);
+    const x = cv.getContext('2d'), W = cv.width, H = cv.height;
+    x.clearRect(0, 0, W, H);
+    if (mode === 'sample') drawSamplePhoto(x, W, H);
+    else if (mode === 'transparent') {
+      const t = 18; for (let yy = 0; yy < H; yy += t) for (let xx = 0; xx < W; xx += t) { x.fillStyle = ((xx / t + yy / t) % 2) ? '#1B2538' : '#121B2B'; x.fillRect(xx, yy, t, t); }
+    } else { x.fillStyle = '#0E1522'; x.fillRect(0, 0, W, H); }
+    x.drawImage(state.frameImg, 0, 0, W, H);
+    if (mode === 'safe') { const m = 60 * W / 1080; x.setLineDash([6, 5]); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect(m, m, W - 2 * m, H - 2 * m); x.setLineDash([]); }
+  }
+
+  /* ---------- step 1: frame ---------- */
+  async function onFrame(file) {
+    if (!file) return;
+    const res = await TW.validateFrame(file);
+    $('#frameChecksBox').hidden = false;
+    $('#frameChecks').innerHTML = res.checks.map(c =>
+      '<div class="chk' + (c.ok ? '' : ' bad') + '"><i>' + (c.ok ? '&#10003;' : '&#10005;') + '</i><div><b></b>' + (c.note ? '<small></small>' : '') + '</div></div>').join('');
+    $$('#frameChecks .chk').forEach((el, i) => { el.querySelector('b').textContent = res.checks[i].label; const s = el.querySelector('small'); if (s) s.textContent = res.checks[i].note; });
+    if (res.ok) { state.frameFile = file; state.frameImg = res.img; state.ratio = res.ratio; }
+    else { state.frameFile = null; state.frameImg = res.img || null; state.ratio = null; }
+    $('#next1').disabled = !res.ok;
+    drawPreview($('#framePrev'), state.mode);
+  }
+  $('#frameFile').addEventListener('change', e => { onFrame(e.target.files[0]); e.target.value = ''; });
+  ['dragover', 'dragenter'].forEach(ev => $('#frameDrop').addEventListener(ev, e => { e.preventDefault(); e.currentTarget.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => $('#frameDrop').addEventListener(ev, e => { e.preventDefault(); e.currentTarget.classList.remove('over'); }));
+  $('#frameDrop').addEventListener('drop', e => onFrame(e.dataTransfer.files[0]));
+  $('#prevModes').addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    state.mode = b.dataset.mode; $$('#prevModes .pill').forEach(p => p.classList.toggle('on', p === b)); drawPreview($('#framePrev'), state.mode);
+  });
+  $('#next1').addEventListener('click', () => state.frameFile && go(2));
+
+  /* ---------- step 2: stickers ---------- */
+  function drawPack() {
+    const box = $('#thumbs'); box.innerHTML = '';
+    state.stickers.forEach((s, i) => {
+      const d = document.createElement('div'); d.className = 'thumb';
+      d.innerHTML = '<div class="im"><img alt=""></div><span></span><button type="button" aria-label="Remove sticker">&times;</button>';
+      d.querySelector('img').src = s.url; d.querySelector('span').textContent = s.file.name.slice(0, 22);
+      d.querySelector('button').onclick = () => { URL.revokeObjectURL(s.url); state.stickers.splice(i, 1); drawPack(); drawTray(); };
+      box.appendChild(d);
+    });
+    $('#packTitle').textContent = 'Your pack · ' + state.stickers.length + ' of ' + TW.LIMITS.maxStickers;
+    $('#packEmpty').hidden = state.stickers.length > 0;
+  }
+  function drawTray() {
+    const t = $('#trayPrev'); t.innerHTML = '';
+    const add = url => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.tabIndex = -1; const i = document.createElement('img'); i.alt = ''; i.src = url; b.appendChild(i); t.appendChild(b); };
+    state.stickers.forEach(s => add(s.url));
+    if ($('#optDefault').checked) state.defaults.forEach(d => add(d.url));
+    if (!t.children.length) t.innerHTML = '<span class="hint">No stickers in the tray.</span>';
+  }
+  async function onStickers(files) {
+    const errs = []; const box = $('#stErrors'); box.innerHTML = '';
+    for (const f of files) {
+      if (state.stickers.length >= TW.LIMITS.maxStickers) { errs.push('Only ' + TW.LIMITS.maxStickers + ' stickers are allowed. Extra files were skipped.'); break; }
+      const r = await TW.validateSticker(f);
+      if (r.ok) state.stickers.push({ file: f, url: URL.createObjectURL(f) }); else errs.push(f.name + ': ' + r.errs.join(', '));
+    }
+    errs.forEach(m => { const d = document.createElement('div'); d.className = 'err'; d.textContent = m; box.appendChild(d); });
+    drawPack(); drawTray();
+  }
+  $('#stFiles').addEventListener('change', e => { onStickers([...e.target.files]); e.target.value = ''; });
+  ['dragover', 'dragenter'].forEach(ev => $('#stDrop').addEventListener(ev, e => { e.preventDefault(); e.currentTarget.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => $('#stDrop').addEventListener(ev, e => { e.preventDefault(); e.currentTarget.classList.remove('over'); }));
+  $('#stDrop').addEventListener('drop', e => onStickers([...e.dataTransfer.files]));
+  $('#optDefault').addEventListener('change', drawTray);
+  $('#back2').addEventListener('click', () => go(1));
+  $('#next2').addEventListener('click', () => go(3));
+
+  /* ---------- step 3: details ---------- */
+  const slugify = s => s.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  let slugTimer = 0, slugTouched = false;
+  async function checkSlug() {
+    const v = $('#fSlug').value; const msg = $('#slugMsg');
+    state.slugOk = false; msg.className = 'hint';
+    if (v.length < 3) { msg.textContent = 'At least 3 letters, numbers or hyphens.'; return; }
+    msg.textContent = 'Checking...';
+    try {
+      const r = await api('/slug-check?slug=' + encodeURIComponent(v));
+      if ($('#fSlug').value !== v) return;
+      state.slugOk = !!r.available;
+      msg.className = r.available ? 'ok' : 'err';
+      msg.textContent = r.available ? location.host + '/t/' + v + ' is available' : (r.reason || 'This link is already taken');
+    } catch (e) { msg.className = 'err'; msg.textContent = 'Could not check the link. Try again.'; }
+  }
+  $('#fSlug').addEventListener('input', e => { slugTouched = true; const v = slugify(e.target.value); if (v !== e.target.value) e.target.value = v; clearTimeout(slugTimer); slugTimer = setTimeout(checkSlug, 350); });
+  $('#fTitle').addEventListener('input', e => { if (!slugTouched) { $('#fSlug').value = slugify(e.target.value); clearTimeout(slugTimer); slugTimer = setTimeout(checkSlug, 350); } });
+  $('#back3').addEventListener('click', () => go(2));
+
+  /* ---------- publish ---------- */
+  const put = (url, body, token) => api(url, { method: 'PUT', headers: { 'X-Manage-Token': token, 'Content-Type': 'image/png' }, body });
+  const auth = token => ({ 'X-Manage-Token': token, 'Content-Type': 'application/json' });
+  async function publish() {
+    if (state.publishing) return;
+    const msg = $('#pubMsg'); msg.textContent = '';
+    const title = $('#fTitle').value.trim(), slug = $('#fSlug').value.trim(), email = $('#fEmail').value.trim();
+    if (title.length < 3) { msg.textContent = 'Please enter a campaign title.'; $('#fTitle').focus(); return; }
+    if (slug.length < 3) { msg.textContent = 'Please choose a public link.'; $('#fSlug').focus(); return; }
+    if (!state.slugOk) { await checkSlug(); if (!state.slugOk) { msg.textContent = 'Please choose an available link.'; $('#fSlug').focus(); return; } }
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = 'That email address does not look right.'; $('#fEmail').focus(); return; }
+    if (!$('#fTerms').checked) { msg.textContent = 'Please confirm you own the rights to your artwork.'; return; }
+    const btn = $('#publish'); state.publishing = true; btn.disabled = true;
+    const label = btn.innerHTML;
+    try {
+      let created = state.created;
+      if (!created) {
+        btn.textContent = 'Creating...';
+        created = state.created = await api('/campaigns', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            slug, title, description: $('#fDesc').value, caption: $('#fCaption').value, organiser: $('#fOrg').value, email, ratio: state.ratio,
+            flags: { defaultStickers: $('#optDefault').checked, allowText: $('#optText').checked, allowTransform: $('#optTransform').checked },
+          }),
+        });
+        TW.save({ slug: created.slug, title, manage: '/manage/' + created.slug + '/' + created.token });
+      }
+      const { token } = created;
+      if (!state.frameDone) { btn.textContent = 'Uploading frame...'; await put('/campaigns/' + created.slug + '/frame', state.frameFile, token); state.frameDone = true; }
+      state.stickersDone = state.stickersDone || 0;
+      for (let i = state.stickersDone; i < state.stickers.length; i++) {
+        btn.textContent = 'Uploading stickers ' + (i + 1) + '/' + state.stickers.length + '...';
+        await put('/campaigns/' + created.slug + '/stickers/' + i, state.stickers[i].file, token);
+        state.stickersDone = i + 1;
+      }
+      btn.textContent = 'Publishing...';
+      await api('/campaigns/' + created.slug + '/publish', { method: 'POST', headers: auth(token), body: '{}' });
+      showDone(created, title, email);
+    } catch (e) {
+      msg.textContent = (e.message || 'Something went wrong') + '. Your work is kept. Press Publish again to retry.';
+      btn.innerHTML = label;
+    } finally { state.publishing = false; btn.disabled = false; }
+  }
+  $('#publish').addEventListener('click', publish);
+
+  function showDone(c, title, email) {
+    state.done = true;
+    const pub = location.origin + '/t/' + c.slug, man = location.origin + '/manage/' + c.slug + '/' + c.token;
+    $('#pubLink').textContent = pub; $('#manLink').textContent = man;
+    $('#copyPub').onclick = () => copy(pub, 'Public link copied');
+    $('#copyMan').onclick = () => copy(man, 'Manage link copied');
+    $('#openPub').href = pub; $('#goManage').href = man;
+    const text = title + ' - add your photo: ' + pub;
+    $('#shWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+    $('#shX').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
+    $('#mailMan').href = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent('Manage link: ' + title) +
+      '&body=' + encodeURIComponent('Keep this private.\n\nManage your campaign:\n' + man + '\n\nPublic link:\n' + pub);
+    go(4);
+    const draw = () => TW.qr($('#qr'), pub);
+    if (window.qrcode) draw(); else window.addEventListener('load', draw);
+  }
+
+  /* ---------- warn before leaving with unsaved work ---------- */
+  window.addEventListener('beforeunload', e => { if (state.frameFile && !state.done) { e.preventDefault(); e.returnValue = ''; } });
+
+  TW.defaultStickerImages().then(d => { state.defaults = d; if (state.step === 2) drawTray(); });
+  drawStepper(); drawPack();
+})();

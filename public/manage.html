@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manage campaign - WIRTIX Twibbon</title>
+<meta name="description" content="Manage your campaign.">
+<meta name="theme-color" content="#070B12">
+<meta property="og:title" content="Manage campaign - WIRTIX Twibbon"><meta property="og:description" content="Manage your campaign."><meta property="og:image" content="/assets/img/hero.webp">
+<link rel="icon" href="/assets/img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/app.css">
+<meta name="robots" content="noindex">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+</head>
+<body class="page sys"><div class="keylight"></div><header class="nav"><a href="/" aria-label="WIRTIX Twibbon"><img src="/assets/img/logo.webp" alt="WIRTIX"></a><nav><a href="/create">Create</a><a href="/guidelines">Guidelines</a><a href="/#mine">My campaigns</a></nav></header>
+<main class="wrap" style="padding-top:10px;padding-bottom:40px">
+<div id="mMsg" class="glass center" hidden><h2>Manage link not valid</h2><p class="soft">Check that you copied the full link.</p></div>
+<div id="mMain" class="stack" style="gap:20px" hidden>
+ <div class="row" style="justify-content:space-between"><div class="stack" style="gap:4px"><p class="kick">Manage</p><h1 id="mTitle" style="font-size:clamp(26px,3vw,34px)"></h1></div><div class="row"><span id="mStatus" class="pill on"></span><button id="mToggle" class="btn btn-ghost btn-sm">Pause</button></div></div>
+ <div class="row" style="align-items:stretch"><div class="stat"><div class="l">Supporters</div><div class="v" id="mSup">0</div></div><div class="stat"><div class="l">Downloads</div><div class="v" id="mDl">0</div></div><div class="stat"><div class="l">Reports</div><div class="v" id="mRep">0</div></div></div>
+ <div class="grid3" style="align-items:start">
+  <div class="glass stack"><p class="kick">Frame</p><div class="stage" style="padding:16px"><img id="mFrame" alt="Frame" style="max-width:100%;border-radius:8px;background:repeating-conic-gradient(#1B2538 0% 25%,#121B2B 0% 50%) 0 0/20px 20px"></div><div id="mFrameMsg" class="hint"></div><label class="btn btn-ghost btn-sm" for="mFrameFile">Replace frame</label><input id="mFrameFile" type="file" accept="image/png" hidden></div>
+  <div class="glass stack"><p class="kick" id="mPackTitle">Sticker pack</p><div id="mThumbs" class="thumbs"></div><div id="mPackMsg" class="hint"></div><label class="btn btn-ghost btn-sm" for="mPackFiles">Replace pack</label><input id="mPackFiles" type="file" accept="image/png" multiple hidden>
+   <div class="stack" style="gap:2px"><label class="tog"><input type="checkbox" id="oDefault"> Default WIRTIX pack</label><label class="tog"><input type="checkbox" id="oText"> Text stickers</label><label class="tog"><input type="checkbox" id="oTransform"> Resize and rotate</label></div></div>
+  <div class="glass stack"><p class="kick">Link and details</p><div class="linkbox"><div class="v" id="mLink"></div></div><div class="row"><button id="mCopy" class="btn btn-ghost btn-sm">Copy</button><a id="mOpen" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Open</a></div><div id="mQr" style="width:120px;height:120px;background:#fff;border-radius:10px;padding:6px"></div>
+   <label class="f">Title<input id="eTitle" type="text" maxlength="80"></label><label class="f">Description<textarea id="eDesc" maxlength="400"></textarea></label><label class="f">Caption<textarea id="eCap" maxlength="300" style="height:64px"></textarea></label><label class="f">Organiser<input id="eOrg" type="text" maxlength="80"></label>
+   <button id="mSave" class="btn btn-gold btn-sm">Save changes</button><div id="mSaveMsg" class="hint"></div><button id="mDelete" class="btn btn-sm" style="color:var(--red);border:1px solid var(--red)">Delete campaign</button></div>
+ </div>
+</div></main><footer class="foot"><span>Twibbon by <a href="https://usewirtix.com"><img src="/assets/img/logo.webp" alt="WIRTIX"></a></span><span>Photos stay on the supporter's device. Frames and stickers belong to their creators.</span></footer>
+<script src="/assets/js/common.js"></script><script src="/assets/js/manage.js"></script></body></html>
