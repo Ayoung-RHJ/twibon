@@ -188,7 +188,7 @@
     go(4);
     $('#stepKick').textContent = 'Done'; $('#stepSub').hidden = false;
     $('#shIg').onclick = e => { e.preventDefault(); copy(pub, 'Tautan disalin. Tempel di Instagram'); };
-    $('#dlQr').onclick = () => { const svg = $('#qr svg'); if (!svg) return toast('QR belum siap'); const url = URL.createObjectURL(new Blob([svg.outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')], { type: 'image/svg+xml' })); const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 800; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 800, 800); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, 800, 800); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = c_slug + '-qr.png'; a.click(); }); URL.revokeObjectURL(url); }; img.src = url; };
+    $('#dlQr').onclick = async () => { try { await TW.saveBlob(await TW.qrBlob(pub), c_slug + '-qr.png'); } catch (e) { toast(e.message || 'QR gagal diunduh'); } };
     const draw = () => TW.qr($('#qr'), pub);
     if (window.qrcode) draw(); else window.addEventListener('load', draw);
   }
