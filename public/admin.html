@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Console - WIRTIX Twibbon</title>
+<meta name="description" content="Provider console.">
+<meta name="theme-color" content="#070B12">
+<meta property="og:title" content="Console - WIRTIX Twibbon"><meta property="og:description" content="Provider console."><meta property="og:image" content="/assets/img/hero.webp">
+<link rel="icon" href="/assets/img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/app.css">
+<meta name="robots" content="noindex">
+</head>
+<body class="page sys"><div class="keylight"></div><header class="nav"><a href="/" aria-label="WIRTIX Twibbon"><img src="/assets/img/logo.webp" alt="WIRTIX"></a><nav><span id="aOut" hidden><button id="aLogout" class="btn btn-ghost btn-sm">Sign out</button></span></nav></header>
+<main class="wrap" style="padding-top:10px;padding-bottom:40px;max-width:980px">
+<section id="aLogin" class="glass stack" style="max-width:420px;margin:40px auto">
+ <p class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Provider console</p><h1 style="font-size:26px">Admin sign in</h1>
+ <p class="soft">Khusus tim WIRTIX. Masukkan password admin.</p>
+ <label class="f">Password<input id="aPw" type="password" autocomplete="current-password"></label>
+ <div id="aLoginMsg" class="err" role="alert"></div>
+ <button id="aGo" class="btn btn-gold">Sign in</button>
+</section>
+<section id="aMain" class="stack" style="gap:16px" hidden>
+ <div class="stack" style="gap:4px"><p class="kick">Provider console</p><h1 style="font-size:clamp(24px,3vw,32px)">WIRTIX console</h1></div>
+ <div class="row" style="align-items:stretch"><div class="stat"><div class="l">Clients</div><div class="v" id="sCl">0</div></div><div class="stat"><div class="l">Live campaigns</div><div class="v" id="sLive">0</div></div><div class="stat"><div class="l">Downloads today</div><div class="v" id="sDl">0</div></div><div class="stat"><div class="l">Open reports</div><div class="v" id="sRep">0</div></div></div>
+ <details class="glass" open><summary class="acc">Create client account</summary>
+  <div class="stack" style="gap:10px;margin-top:12px"><p class="soft">Buat akun untuk client. Username dan password awal dikirim manual oleh admin.</p>
+  <div class="grid2" style="gap:10px"><label class="f">Client name<input id="cName" type="text" maxlength="80" placeholder="[Client name]"></label><label class="f">Username<input id="cUser" type="text" maxlength="30" autocapitalize="none" placeholder="client-name"></label></div>
+  <label class="f">Initial password<input id="cPw" type="text" maxlength="60" placeholder="Minimal 8 karakter" autocomplete="off"></label>
+  <div id="cMsg" class="err" role="alert"></div>
+  <div class="row"><button id="cCreate" class="btn btn-gold btn-sm">Create account</button><button id="cGen" class="btn btn-ghost btn-sm">Generate password</button></div></div></details>
+ <details class="glass"><summary class="acc">Clients <span id="nCl" class="soft"></span></summary><div id="clList" class="stack" style="gap:0;margin-top:8px"></div></details>
+ <details class="glass"><summary class="acc">All campaigns <span id="nCp" class="soft"></span></summary><div id="cpList" class="stack" style="gap:0;margin-top:8px"></div></details>
+ <details class="glass"><summary class="acc">Reports and abuse <span id="nRp" class="soft"></span></summary><div id="rpList" class="stack" style="gap:0;margin-top:8px"></div></details>
+</section></main><footer class="foot"><span>Twibbon by <a href="https://usewirtix.com"><img src="/assets/img/logo.webp" alt="WIRTIX"></a></span><span>Foto tetap berada di perangkat supporter. Frame dan stiker adalah milik pembuatnya.</span></footer>
+<script src="/assets/js/common.js"></script><script src="/assets/js/admin.js"></script></body></html>

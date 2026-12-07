@@ -10,6 +10,41 @@ const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 const campaigns = () => getStore({ name: "campaigns", consistency: "strong" });
 const assets = () => getStore({ name: "assets", consistency: "strong" });
+const clients = () => getStore({ name: "clients", consistency: "strong" });
+const USER_RE = /^[a-z0-9._-]{3,30}$/;
+const today = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+const enc = new TextEncoder();
+const env = (k) => (typeof Netlify !== "undefined" && Netlify.env ? Netlify.env.get(k) : process.env[k]) || "";
+
+async function hashPw(pw, saltHex) {
+  const salt = saltHex ? Uint8Array.from(saltHex.match(/../g).map((h) => parseInt(h, 16))) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, key, 256);
+  return { salt: hex(salt), hash: hex(bits) };
+}
+async function hmac(msg) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(env("SESSION_SECRET")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", key, enc.encode(msg)));
+}
+const safeEq = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+async function adminToken() { const exp = Date.now() + 12 * 3600e3; return exp + "." + (await hmac("admin." + exp)); }
+async function isAdmin(req) {
+  if (!env("SESSION_SECRET")) return false;
+  const t = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
+  const [exp, sig] = t.split(".");
+  if (!exp || !sig || Number(exp) < Date.now()) return false;
+  return safeEq(sig, await hmac("admin." + exp));
+}
+async function verifyTurnstile(token, ip) {
+  const secret = env("TURNSTILE_SECRET");
+  if (!secret) return true;
+  if (!token) return false;
+  const body = new URLSearchParams({ secret, response: token });
+  if (ip) body.set("remoteip", ip);
+  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+  const d = await r.json().catch(() => ({}));
+  return !!d.success;
+}
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -66,6 +101,8 @@ export default async (req) => {
     if (parts[0] === "campaigns" && parts.length === 1 && method === "POST") {
       const b = await req.json().catch(() => null);
       if (!b) return fail("Permintaan tidak valid");
+      const ip = req.headers.get("x-nf-client-connection-ip") || req.headers.get("cf-connecting-ip") || "";
+      if (!(await verifyTurnstile(b.cfToken, ip))) return fail("Verifikasi keamanan gagal. Muat ulang halaman lalu coba lagi.", 403);
       const slug = clean(b.slug, 40).toLowerCase();
       if (!SLUG_RE.test(slug) || RESERVED.has(slug)) return fail("Tautan ini tidak diizinkan");
       if (await getCampaign(slug)) return fail("Tautan ini sudah dipakai", 409);
@@ -172,6 +209,8 @@ export default async (req) => {
         if (!c || c.status !== "live") return fail("Kampanye tidak tersedia", 404);
         const b = await req.json().catch(() => ({}));
         c.downloads += 1; if (b.first) c.supporters += 1;
+        const d = today(); c.daily = c.daily || {}; c.daily[d] = (c.daily[d] || 0) + 1;
+        const keys = Object.keys(c.daily).sort(); while (keys.length > 35) delete c.daily[keys.shift()];
         await campaigns().setJSON(slug, c);
         return json({ supporters: c.supporters, downloads: c.downloads });
       }
@@ -187,6 +226,83 @@ export default async (req) => {
       }
     }
 
+    // ---- Admin console ----
+    if (parts[0] === "admin") {
+      if (parts[1] === "login" && method === "POST") {
+        if (!env("ADMIN_PASSWORD") || !env("SESSION_SECRET")) return fail("Console belum dikonfigurasi di Netlify", 503);
+        const b = await req.json().catch(() => ({}));
+        const ok = safeEq(await sha256("a:" + String(b.password || "")), await sha256("a:" + env("ADMIN_PASSWORD")));
+        if (!ok) { await new Promise((r) => setTimeout(r, 800)); return fail("Password salah", 401); }
+        return json({ token: await adminToken() });
+      }
+      if (!(await isAdmin(req))) return fail("Sesi berakhir. Masuk lagi.", 401);
+
+      if (parts[1] === "overview" && method === "GET") {
+        const cl = await clients().list();
+        const clientList = [];
+        for (const k of cl.blobs) { const c = await clients().get(k.key, { type: "json" }); if (c) clientList.push({ username: c.username, name: c.name, createdAt: c.createdAt }); }
+        const cp = await campaigns().list();
+        const list = [];
+        for (const k of cp.blobs) { const c = await campaigns().get(k.key, { type: "json" }); if (c) list.push(c); }
+        const d = today();
+        const rows = list.filter((c) => c.status !== "draft").map((c) => ({
+          slug: c.slug, title: c.title, status: c.status, owner: c.owner || "", organiser: c.organiser || "",
+          supporters: c.supporters || 0, downloads: c.downloads || 0, today: (c.daily && c.daily[d]) || 0,
+          reports: c.reports || 0, reportLog: (c.reportLog || []).slice(-5), updatedAt: c.updatedAt,
+        })).sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+        const stats = {
+          clients: clientList.length,
+          live: rows.filter((r) => r.status === "live").length,
+          todayDownloads: rows.reduce((n, r) => n + r.today, 0),
+          openReports: rows.reduce((n, r) => n + r.reports, 0),
+        };
+        return json({ stats, clients: clientList.map((c) => ({ ...c, campaigns: rows.filter((r) => r.owner === c.username).length })), campaigns: rows });
+      }
+      if (parts[1] === "clients" && parts.length === 2 && method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        const username = clean(b.username, 30).toLowerCase(), name = clean(b.name, 80), pw = String(b.password || "");
+        if (name.length < 2) return fail("Nama client terlalu pendek");
+        if (!USER_RE.test(username)) return fail("Username 3-30 karakter: huruf kecil, angka, titik, strip");
+        if (pw.length < 8) return fail("Password minimal 8 karakter");
+        if (await clients().get(username)) return fail("Username sudah dipakai", 409);
+        const h = await hashPw(pw);
+        await clients().setJSON(username, { username, name, salt: h.salt, pwHash: h.hash, createdAt: new Date().toISOString() });
+        return json({ ok: true, username }, 201);
+      }
+      if (parts[1] === "clients" && parts[2] && parts[3] === "reset" && method === "POST") {
+        const username = parts[2].toLowerCase();
+        const c = await clients().get(username, { type: "json" });
+        if (!c) return fail("Client tidak ditemukan", 404);
+        const b = await req.json().catch(() => ({}));
+        const pw = String(b.password || "");
+        if (pw.length < 8) return fail("Password minimal 8 karakter");
+        const h = await hashPw(pw);
+        c.salt = h.salt; c.pwHash = h.hash;
+        await clients().setJSON(username, c);
+        return json({ ok: true });
+      }
+      if (parts[1] === "campaigns" && parts[2] && method === "POST") {
+        const c = await getCampaign(parts[2].toLowerCase());
+        if (!c) return fail("Kampanye tidak ditemukan", 404);
+        const b = await req.json().catch(() => ({}));
+        if (parts[3] === "status") {
+          if (!["live", "paused"].includes(b.status)) return fail("Status tidak valid");
+          if (b.status === "live" && !c.hasFrame) return fail("Kampanye belum punya frame");
+          c.status = b.status;
+        } else if (parts[3] === "owner") {
+          const o = clean(b.owner, 30).toLowerCase();
+          if (o && !(await clients().get(o))) return fail("Client tidak ditemukan", 404);
+          c.owner = o;
+        } else if (parts[3] === "dismiss") {
+          c.reports = 0; c.reportLog = [];
+        } else return fail("Tidak ditemukan", 404);
+        c.updatedAt = new Date().toISOString();
+        await campaigns().setJSON(c.slug, c);
+        return json({ ok: true });
+      }
+      return fail("Tidak ditemukan", 404);
+    }
+
     // GET /api/assets/:slug/frame | /s/:i
     if (parts[0] === "assets" && parts[1] && method === "GET") {
       const slug = parts[1].toLowerCase();
@@ -199,7 +315,8 @@ export default async (req) => {
       if (!key) return fail("Tidak ditemukan", 404);
       const buf = await assets().get(key, { type: "arrayBuffer" });
       if (!buf) return fail("Tidak ditemukan", 404);
-      return new Response(buf, { headers: { "content-type": "image/png", "cache-control": "public, max-age=31536000, immutable" } });
+      const cc = c.status === "draft" ? "private, no-store" : "public, max-age=31536000, immutable";
+      return new Response(buf, { headers: { "content-type": "image/png", "cache-control": cc } });
     }
 
     return fail("Tidak ditemukan", 404);

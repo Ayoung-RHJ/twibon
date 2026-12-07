@@ -118,3 +118,6 @@ table.t td{text-align:right;font-weight:700}
 a>svg,.hint svg{width:16px;height:16px;flex-shrink:0}
 .pm{width:min(100%,270px)}
 .grid3>.glass{min-height:420px}
+
+.acc{cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;gap:10px;align-items:center}.acc::-webkit-details-marker{display:none}.acc::after{content:"+";margin-left:auto;color:var(--gold,#D4AF37);font-size:20px}details[open]>.acc::after{content:"\2212"}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);flex-wrap:wrap}.arow:last-child{border-bottom:0}.arow small{color:var(--mu);display:block;font-size:12px;margin-top:2px}.arow .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.arow select{min-height:34px;background:var(--n1);color:inherit;border:1px solid var(--ln);border-radius:8px;padding:0 8px}

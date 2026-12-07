@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/app.css">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body class="page sys"><div class="keylight"></div><header class="nav"><a href="/" aria-label="WIRTIX Twibbon"><img src="/assets/img/logo.webp" alt="WIRTIX"></a><nav><a href="/create">Create</a><a href="/guidelines">Guidelines</a><a href="/#mine">My campaigns</a></nav></header>
 <main class="wrap" style="padding-top:10px;padding-bottom:40px">
@@ -49,6 +50,7 @@
   <label class="f">Caption template (bisa disalin supporter)<textarea id="fCaption" maxlength="300" style="height:64px" placeholder="Teks caption dan hashtag"></textarea></label>
   <div class="grid2" style="gap:14px"><label class="f">Organiser name<input id="fOrg" type="text" maxlength="80" placeholder="Nama atau organisasi Anda"></label><label class="f">Email for your manage link<input id="fEmail" type="email" maxlength="120" placeholder="you@email.com"></label></div>
   <label class="tog"><input type="checkbox" id="fTerms"> Saya memiliki hak atas frame dan stiker ini, dan bertanggung jawab atas kampanye ini.</label>
+  <div id="cfBox"></div>
   <div id="pubMsg" class="err" role="alert"></div>
   <div class="row" style="justify-content:space-between"><button id="back3" class="btn btn-ghost">Back</button><button id="publish" class="btn btn-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Publish campaign</button></div>
  </div>

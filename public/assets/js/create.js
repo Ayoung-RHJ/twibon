@@ -128,6 +128,16 @@
   ['fTitle', 'fOrg', 'fDesc'].forEach(id => $('#' + id).addEventListener('input', mk));
   $('#back3').addEventListener('click', () => go(2));
 
+  /* ---------- Turnstile ---------- */
+  const SITEKEY = '0x4AAAAAAGjqJeJ6IjzKcLkX';
+  let cfId = null; state.cf = '';
+  function cfInit() {
+    if (!window.turnstile) { setTimeout(cfInit, 400); return; }
+    if (cfId !== null) return;
+    cfId = turnstile.render('#cfBox', { sitekey: SITEKEY, theme: 'dark', callback: t => { state.cf = t; }, 'expired-callback': () => { state.cf = ''; }, 'error-callback': () => { state.cf = ''; } });
+  }
+  cfInit();
+
   /* ---------- publish ---------- */
   const put = (url, body, token) => api(url, { method: 'PUT', headers: { 'X-Manage-Token': token, 'Content-Type': 'image/png' }, body });
   const auth = token => ({ 'X-Manage-Token': token, 'Content-Type': 'application/json' });
@@ -149,7 +159,7 @@
         created = state.created = await api('/campaigns', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            slug, title, description: $('#fDesc').value, caption: $('#fCaption').value, organiser: $('#fOrg').value, email, ratio: state.ratio,
+            cfToken: state.cf, slug, title, description: $('#fDesc').value, caption: $('#fCaption').value, organiser: $('#fOrg').value, email, ratio: state.ratio,
             flags: { defaultStickers: $('#optDefault').checked, allowText: $('#optText').checked, allowTransform: $('#optTransform').checked },
           }),
         });
@@ -167,6 +177,7 @@
       await api('/campaigns/' + created.slug + '/publish', { method: 'POST', headers: auth(token), body: '{}' });
       showDone(created, title, email);
     } catch (e) {
+      if (!state.created && window.turnstile && cfId !== null) { try { turnstile.reset(cfId); state.cf = ''; } catch (_) {} }
       msg.textContent = (e.message || 'Terjadi kesalahan') + '. Data Anda aman. Tekan Publish lagi untuk mencoba ulang.';
       btn.innerHTML = label;
     } finally { state.publishing = false; btn.disabled = false; }
