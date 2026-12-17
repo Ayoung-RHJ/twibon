@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /manage/
+Disallow: /app
+Disallow: /admin
+Disallow: /report
+Disallow: /api/
+
+Sitemap: https://twibbon.usewirtix.com/sitemap.xml

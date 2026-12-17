@@ -37,7 +37,9 @@
     $('#nRp').textContent = '(' + reported.length + ')';
 
     $('#clList').innerHTML = data.clients.length ? data.clients.map(c =>
-      `<div class="arow"><div><b>${esc(c.name)}</b><small>@${esc(c.username)} &middot; ${c.campaigns} campaigns</small></div><div class="acts"><button class="btn btn-ghost btn-sm" data-reset="${esc(c.username)}">Reset password</button></div></div>`
+      `<div class="arow"><div><b>${esc(c.name)}</b><small>@${esc(c.username)} &middot; ${c.campaigns} campaigns${c.phone ? ' &middot; ' + esc(c.phone) : ''}${c.planUntil ? ' &middot; until ' + new Date(c.planUntil).toLocaleDateString('id-ID') : ''}</small></div><div class="acts">` +
+      `<select data-plan="${esc(c.username)}" aria-label="Plan">${['free', 'pro', 'business'].map(p => `<option value="${p}"${p === c.plan ? ' selected' : ''}>${p[0].toUpperCase() + p.slice(1)}</option>`).join('')}</select>` +
+      `<button class="btn btn-ghost btn-sm" data-reset="${esc(c.username)}">Reset password</button></div></div>`
     ).join('') : '<p class="soft" style="padding:8px 0">Belum ada client. Buat akun pertama di atas.</p>';
 
     const opts = o => '<option value="">No owner</option>' + data.clients.map(c => `<option value="${esc(c.username)}"${c.username === o ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
@@ -89,6 +91,13 @@
     else if (t.dataset.dismiss) act('/admin/campaigns/' + t.dataset.dismiss + '/dismiss', {}, 'Laporan ditutup');
   });
   document.addEventListener('change', e => {
+    const pl = e.target.closest('select[data-plan]');
+    if (pl) {
+      let days = 0;
+      if (pl.value !== 'free') { const d = prompt('Aktif berapa hari? Kosongkan untuk tanpa batas waktu.', pl.value === 'pro' ? '30' : ''); if (d === null) { load(); return; } days = Number(d) || 0; }
+      act('/admin/clients/' + pl.dataset.plan + '/plan', { plan: pl.value, days }, 'Plan diperbarui');
+      return;
+    }
     const s = e.target.closest('select[data-owner]');
     if (s) act('/admin/campaigns/' + s.dataset.owner + '/owner', { owner: s.value }, 'Pemilik diperbarui');
   });

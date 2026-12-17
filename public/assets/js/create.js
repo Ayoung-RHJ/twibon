@@ -15,6 +15,7 @@
   const TITLES = ['Upload your frame', 'Add your sticker pack', 'Campaign details'];
   function go(n) {
     state.step = n;
+    if (n === 3) setTimeout(cfInit, 0);
     ['s1', 's2', 's3', 's4'].forEach((id, i) => { $('#' + id).hidden = i + 1 !== n; });
     $('#stepTitle').textContent = n === 4 ? 'Your campaign is live' : TITLES[n - 1];
     if (n === 4) $('#stepper').hidden = true; else { $('#stepper').hidden = false; drawStepper(); }
@@ -131,12 +132,15 @@
   /* ---------- Turnstile ---------- */
   const SITEKEY = '0x4AAAAAAGjqJeJ6IjzKcLkX';
   let cfId = null; state.cf = '';
+  let cfLoading = false;
   function cfInit() {
-    if (!window.turnstile) { setTimeout(cfInit, 400); return; }
+    if (!window.turnstile) {
+      if (!cfLoading) { cfLoading = true; const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; document.head.appendChild(sc); }
+      setTimeout(cfInit, 400); return;
+    }
     if (cfId !== null) return;
     cfId = turnstile.render('#cfBox', { sitekey: SITEKEY, theme: 'dark', callback: t => { state.cf = t; }, 'expired-callback': () => { state.cf = ''; }, 'error-callback': () => { state.cf = ''; } });
   }
-  cfInit();
 
   /* ---------- publish ---------- */
   const put = (url, body, token) => api(url, { method: 'PUT', headers: { 'X-Manage-Token': token, 'Content-Type': 'image/png' }, body });
@@ -157,7 +161,7 @@
       if (!created) {
         btn.textContent = 'Membuat...';
         created = state.created = await api('/campaigns', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, (() => { try { const t = localStorage.getItem('tw_client'); return t ? { Authorization: 'Bearer ' + t } : {}; } catch (_) { return {}; } })()),
           body: JSON.stringify({
             cfToken: state.cf, slug, title, description: $('#fDesc').value, caption: $('#fCaption').value, organiser: $('#fOrg').value, email, ratio: state.ratio,
             flags: { defaultStickers: $('#optDefault').checked, allowText: $('#optText').checked, allowTransform: $('#optTransform').checked },

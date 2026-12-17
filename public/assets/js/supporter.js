@@ -19,6 +19,9 @@
     S.c = c; document.title = c.title + ' - Twibbon';
     const v = '?v=' + encodeURIComponent(c.updatedAt || '');
     try { S.frame = await TW.loadImage('/api/assets/' + slug + '/frame' + v); } catch (e) { return msg('Campaign unavailable', 'Frame tidak dapat dimuat.'); }
+    S.frames = [S.frame];
+    for (let i = 1; i < (c.frameCount || 1); i++) { try { S.frames.push(await TW.loadImage('/api/assets/' + slug + '/f/' + i + v)); } catch (e) { } }
+    applyBrand(c); buildFramePick();
     S.W = S.frame.naturalWidth; S.H = S.frame.naturalHeight;
     const list = [];
     for (let i = 0; i < c.stickerCount; i++) list.push(TW.loadImage('/api/assets/' + slug + '/s/' + i + v).then(img => ({ img, url: '/api/assets/' + slug + '/s/' + i + v })).catch(() => null));
@@ -29,6 +32,23 @@
     $('#cDesc').textContent = c.description || '';
     $('#cCount').textContent = (c.supporters || 0).toLocaleString();
     drawLanding(); show('v-land');
+  }
+  function applyBrand(c) {
+    const b = c.brand || {};
+    if (b.color) { const r = document.documentElement.style; r.setProperty('--gold', b.color); r.setProperty('--gg', b.color); }
+    if (b.logo || c.whiteLabel) $$('img[src="/assets/img/logo.webp"]').forEach(im => { if (im.closest('.foot')) return; if (b.logo) { im.src = b.logo; im.alt = c.organiser || ''; } else im.style.visibility = 'hidden'; });
+    if (!c.badge) { $$('.foot').forEach(f => { const s = f.querySelector('span'); if (s) s.style.visibility = 'hidden'; }); $$('a[href="/"]').forEach(a => { if (/twibbon/i.test(a.textContent)) a.hidden = true; }); }
+  }
+  function buildFramePick() {
+    [$('#fPick'), $('#fPick2')].forEach(box => {
+      box.innerHTML = ''; box.hidden = S.frames.length < 2;
+      S.frames.forEach((f, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Frame ' + (i + 1)); b.className = f === S.frame ? 'on' : '';
+        const im = document.createElement('img'); im.src = f.src; im.alt = ''; b.appendChild(im);
+        b.onclick = () => { S.frame = f; buildFramePick(); drawLanding(); if (S.photo) render(); };
+        box.appendChild(b);
+      });
+    });
   }
   async function drawLanding() {
     const cv = $('#prev'); cv.width = 300; cv.height = Math.round(300 * S.H / S.W);
@@ -85,13 +105,21 @@
     }
   }
 
+  function srcOf() {
+    const q = new URLSearchParams(location.search), u = (q.get('utm_source') || q.get('src') || '').toLowerCase(), r = (document.referrer || '').toLowerCase();
+    const x = u + ' ' + r;
+    if (/whatsapp|wa\.me|\bwa\b/.test(x)) return 'whatsapp';
+    if (/instagram/.test(x)) return 'instagram';
+    return r && !r.includes(location.host) ? 'other' : 'direct';
+  }
+
   /* ---------- tray, tabs, sliders ---------- */
   function buildTray() {
     const t = $('#panel-stickers'); t.innerHTML = '';
-    S.stickers.forEach(s => {
+    S.stickers.forEach((s, idx) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.setAttribute('aria-label', 'Add sticker');
       const i = document.createElement('img'); i.alt = ''; i.src = s.url; b.appendChild(i);
-      b.onclick = () => { const it = { kind: 'sticker', img: s.img, x: S.W / 2, y: S.H / 2, w: S.W * 0.25, rot: 0 }; S.items.push(it); S.sel = it; syncControls(); render(); };
+      b.onclick = () => { const it = { kind: 'sticker', key: s.def ? 'd:' + s.id : 'c' + idx, img: s.img, x: S.W / 2, y: S.H / 2, w: S.W * 0.25, rot: 0 }; S.items.push(it); S.sel = it; syncControls(); render(); };
       t.appendChild(b);
     });
     const more = document.createElement('button'); more.type = 'button'; more.className = 'tile'; more.setAttribute('aria-label', 'More stickers'); more.innerHTML = TW.icon('plus'); more.style.color = 'var(--gold)'; more.onclick = () => openPick('default'); t.appendChild(more);
@@ -224,7 +252,7 @@
       $('#resImg').src = S.url;
       const first = !localStorage.getItem(joinedKey());
       let n = null;
-      try { const r = await api('/campaigns/' + slug + '/count', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ first }) }); n = r.supporters; if (first) localStorage.setItem(joinedKey(), '1'); } catch (e) { }
+      try { const r = await api('/campaigns/' + slug + '/count', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ first, src: srcOf(), stickers: S.items.filter(i => i.kind === 'sticker' && i.key).map(i => i.key) }) }); n = r.supporters; if (first) localStorage.setItem(joinedKey(), '1'); } catch (e) { }
       $('#resNo').textContent = n ? 'Supporter #' + n.toLocaleString() : 'Terima kasih sudah ikut serta';
       if (n) $('#cCount').textContent = n.toLocaleString();
       const tmp = document.createElement('a'); tmp.href = S.url; tmp.download = name; document.body.appendChild(tmp); tmp.click(); tmp.remove();

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard - WIRTIX Twibbon</title>
+<meta name="description" content="Your WIRTIX Twibbon dashboard.">
+<meta name="theme-color" content="#070B12">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://twibbon.usewirtix.com/app">
+<meta property="og:type" content="website"><meta property="og:site_name" content="WIRTIX Twibbon"><meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Dashboard - WIRTIX Twibbon"><meta property="og:description" content="Your WIRTIX Twibbon dashboard."><meta property="og:url" content="https://twibbon.usewirtix.com/app">
+<meta property="og:image" content="https://twibbon.usewirtix.com/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="WIRTIX Twibbon: create a photo-frame campaign in minutes">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Dashboard - WIRTIX Twibbon"><meta name="twitter:description" content="Your WIRTIX Twibbon dashboard."><meta name="twitter:image" content="https://twibbon.usewirtix.com/assets/img/og.jpg">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Montserrat;font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/fonts/montserrat-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Montserrat;font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/fonts/montserrat-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--bg:#070B12;--n1:#0C1C37;--n2:#0E1522;--gold:#D4AF37;--g2:#F2D27A;--tx:#fff;--mu:#9AA4B5;--soft:#C9D0DB;--ln:rgba(255,255,255,.12);--gl:rgba(13,26,50,.62);--grn:#4ADE80;--red:#F0626B;--gg:linear-gradient(180deg,#E6C355,#D4AF37)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Montserrat,'Segoe UI',sans-serif;line-height:1.5;min-height:100vh}
+[hidden]{display:none!important}
+a{color:var(--gold);text-decoration:none}a:hover{color:var(--g2)}
+img{max-width:100%}
+.sys{background-color:var(--bg);background-image:radial-gradient(ellipse 60% 55% at 50% 62%,rgba(37,70,140,.30),rgba(37,70,140,0) 70%),linear-gradient(rgba(212,175,55,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.06) 1px,transparent 1px),linear-gradient(rgba(140,170,220,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(140,170,220,.035) 1px,transparent 1px);background-size:100% 100%,120px 120px,120px 120px,24px 24px,24px 24px;background-position:center;background-attachment:fixed}
+.keylight{position:absolute;left:50%;top:-220px;width:1100px;max-width:120%;height:760px;transform:translateX(-50%);background:radial-gradient(ellipse 50% 50% at 50% 30%,rgba(232,196,96,.16),rgba(212,175,55,.055) 45%,rgba(212,175,55,0) 72%);pointer-events:none}
+.herobg{position:absolute;left:0;right:0;top:0;height:640px;background-image:linear-gradient(180deg,rgba(7,11,18,.45) 0%,rgba(7,11,18,.8) 60%,#070B12 100%),url(/assets/img/hero.webp);background-size:cover;background-position:center;pointer-events:none}
+.curves{position:absolute;left:0;right:0;bottom:0;width:100%;height:300px;pointer-events:none}
+.page{position:relative;overflow:hidden;min-height:100vh}
+.wrap{position:relative;max-width:1200px;margin:0 auto;padding:0 40px}
+.nav{position:relative;display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:0 40px;height:68px;box-sizing:border-box;gap:20px}
+.nav img{height:26px;display:block}
+.nav nav{display:flex;gap:30px;align-items:center;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.nav nav a{color:#E5E9F0}.nav nav a:hover{color:var(--gold)}
+.kick{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:0}
+h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.5px;line-height:1.1}
+h1{font-size:clamp(34px,4.6vw,56px)}h2{font-size:clamp(26px,3vw,36px)}h3{font-size:18px}
+p{margin:0}
+.soft{color:var(--soft);line-height:1.6}.mu{color:var(--mu)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:8px;border:0;font:800 12px Montserrat,sans-serif;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;text-decoration:none;color:#fff;background:transparent}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+.btn-gold{background:var(--gg);color:#0A0F18;box-shadow:0 8px 28px rgba(212,175,55,.22)}.btn-gold:hover{color:#0A0F18;filter:brightness(1.06)}
+.btn-ghost{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.03)}.btn-ghost:hover{color:#fff;border-color:var(--gold)}
+.btn-sm{min-height:42px;padding:0 16px;font-size:11px}
+.btn[disabled],.btn.off{opacity:.45;pointer-events:none}
+.btn-block{width:100%}
+.glass{background:var(--gl);border:1px solid var(--ln);border-top:2px solid rgba(212,175,55,.7);border-radius:18px;padding:24px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.stack{display:flex;flex-direction:column;gap:14px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font:800 11px Montserrat,sans-serif;letter-spacing:1px;color:var(--mu);border:1px solid var(--ln);background:rgba(255,255,255,.03);cursor:default;text-transform:uppercase}
+button.pill{cursor:pointer}
+.pill.on{color:var(--gold);border-color:rgba(212,175,55,.55);background:rgba(212,175,55,.1)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--grn)}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mu)}
+input[type=text],input[type=email],textarea{width:100%;font:400 14px Montserrat,sans-serif;color:#fff;background:rgba(255,255,255,.05);border:1px solid var(--ln);border-radius:8px;padding:0 14px;height:48px;letter-spacing:0;text-transform:none}
+textarea{height:84px;padding:12px 14px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+input[type=range]{width:100%;accent-color:var(--gold);height:28px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);flex-shrink:0}
+.tog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--soft);min-height:36px;cursor:pointer}
+.hint{font-size:12px;color:var(--mu)}.err{color:var(--red);font-size:12px;font-weight:700}.ok{color:var(--grn);font-size:12px;font-weight:700}
+.stepper{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stepper .s{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu)}
+.stepper .n{width:32px;height:32px;border-radius:50%;border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:12px}
+.stepper .s.on{color:#fff}.stepper .s.on .n{background:var(--gg);color:#0A0F18;border:0}
+.stepper .s.done .n{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.14)}
+.stepper .ln{width:44px;height:1px;background:var(--ln)}.stepper .ln.on{background:var(--gold)}
+.drop{position:relative;border:1px dashed rgba(212,175,55,.6);border-radius:16px;background:rgba(212,175,55,.05);display:flex;align-items:center;justify-content:center;gap:18px;padding:22px;text-align:left;cursor:pointer;flex-wrap:wrap}
+.drop.over{background:rgba(212,175,55,.15)}
+.drop .ic{width:56px;height:56px;border-radius:50%;background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.5);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.drop .ic svg{width:26px;height:26px;stroke:var(--gold)}
+.drop b{display:block;font-size:15px}.drop span{font-size:12px;color:var(--mu)}
+.checks{display:flex;flex-direction:column;gap:12px}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:13px}.chk b{display:block}.chk small{display:block;color:var(--mu);font-size:12px}
+.chk i{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--grn);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--grn);font-style:normal;font-weight:800;font-size:13px}
+.chk.bad i{border-color:var(--red);color:var(--red)}
+.stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--ln);background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(37,70,140,.35),rgba(12,28,55,.9) 70%),var(--n1);display:flex;align-items:center;justify-content:center;padding:28px 28px 60px}
+.stage:after{content:"";position:absolute;left:8%;right:8%;bottom:44px;height:1px;background:linear-gradient(90deg,rgba(212,175,55,0),rgba(212,175,55,.6) 50%,rgba(212,175,55,0))}
+.stage canvas{max-width:100%;height:auto;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.tile{width:64px;height:64px;border-radius:14px;border:1px solid var(--ln);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex-shrink:0}
+.tile:hover{border-color:var(--gold)}.tile img{width:40px;height:40px;object-fit:contain}
+.thumbs{display:flex;flex-wrap:wrap;gap:14px}
+.thumb{position:relative;width:88px;text-align:center;font-size:10px;color:var(--mu);word-break:break-all}
+.thumb .im{width:88px;height:88px;border-radius:14px;border:1px solid var(--ln);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.thumb img{width:56px;height:56px;object-fit:contain}
+.thumb button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;font-weight:800}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t td,table.t th{padding:10px 0;border-bottom:1px solid var(--ln);text-align:left}table.t th{color:var(--mu);font-weight:600;width:45%}
+.stat{flex:1;min-width:140px;background:var(--gl);border:1px solid var(--ln);border-top:2px solid rgba(212,175,55,.7);border-radius:18px;padding:20px}
+.stat .l{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--mu)}.stat .v{font-size:34px;font-weight:900}
+.linkbox{display:flex;gap:10px}.linkbox .v{flex:1;min-width:0;height:52px;border:1px solid var(--ln);border-radius:8px;background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 16px;font-size:14px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.linkbox .v.gold{border-color:rgba(212,175,55,.6);color:var(--g2);background:rgba(212,175,55,.07)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--gg);color:#0A0F18;font-weight:800;font-size:13px;padding:12px 22px;border-radius:999px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+dialog{background:#0E1522;color:#fff;border:1px solid var(--ln);border-top:2px solid var(--gold);border-radius:18px;padding:24px;max-width:420px;width:92%}dialog::backdrop{background:rgba(0,0,0,.6)}
+.foot{position:relative;max-width:1200px;margin:0 auto;padding:30px 40px 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mu)}
+.foot img{height:14px;vertical-align:middle;margin-left:6px}
+/* supporter */
+.phonepage{max-width:460px;margin:0 auto;position:relative}
+.phonepage .herobg{height:520px}
+.phonepage .body{position:relative;padding:8px 20px 24px;display:flex;flex-direction:column;gap:14px}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 20px;position:relative}.topbar img{height:22px}
+.backbar{display:flex;align-items:center;gap:6px;height:60px;padding:0 12px;position:relative}.backbar button{width:44px;height:44px;border:0;background:transparent;color:#fff;cursor:pointer}.backbar b{flex:1;font-size:15px}
+.counter{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--gl);border:1px solid var(--ln)}
+.avs{display:flex}.avs i{width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);margin-left:-10px;background:#2A3A5C}.avs i:first-child{margin-left:0}
+.cvwrap{display:flex;justify-content:center}
+.cvwrap canvas{width:100%;max-width:400px;height:auto;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 80px rgba(212,175,55,.15);touch-action:none;background:var(--n1)}
+.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--ln);border-radius:14px;background:var(--gl)}
+.tabs button{flex:1;min-height:52px;border:0;border-radius:10px;background:transparent;color:var(--mu);font:800 10px Montserrat,sans-serif;letter-spacing:1px;text-transform:uppercase;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs button svg{width:18px;height:18px}
+.tabs button.on{background:var(--gg);color:#0A0F18}
+.tray{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.swatches{display:flex;gap:10px}.swatches button{width:34px;height:34px;border-radius:50%;border:2px solid var(--ln);cursor:pointer;padding:0}.swatches button.on{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+.sl{display:flex;gap:14px}.sl label{flex:1;font-size:10px;font-weight:800;color:var(--mu);letter-spacing:1.5px}
+.share{display:flex;justify-content:center;gap:10px}.share button{display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;background:none;border:0;color:var(--mu);font:700 10px Montserrat,sans-serif;letter-spacing:1px;cursor:pointer}
+.share button span{width:50px;height:50px;border-radius:50%;border:1px solid var(--ln);background:var(--gl);display:flex;align-items:center;justify-content:center}.share svg{width:20px;height:20px;stroke:var(--gold)}
+.resimg{display:block;margin:0 auto;width:100%;max-width:300px;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 80px rgba(212,175,55,.18)}
+.center{text-align:center}
+.steps3{position:relative}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media(max-width:860px){.wrap,.nav,.foot{padding-left:20px;padding-right:20px}.grid2,.grid3,.cards3,.guide{grid-template-columns:1fr}.nav nav a:not(.btn){display:none}.herobg{height:520px;background-image:linear-gradient(180deg,rgba(7,11,18,.45) 0%,rgba(7,11,18,.8) 60%,#070B12 100%),url(/assets/img/hero-m.webp)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.grid2>*,.grid3>*,.cards3>*{min-width:0}
+.linkbox .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:52px}
+.linkbox{align-items:stretch}
+.hv{min-width:540px}
+@media(max-width:900px){.hero-row{flex-direction:column;padding:26px 20px 0!important}.hero-row h1{font-size:34px!important}.hv{min-width:0;width:100%;height:330px!important;flex:none!important}.hv-frame{right:auto!important;left:50%!important;margin-left:-150px}.hv-panel{display:none!important}.hs{padding:30px 20px 0!important}.hs-dash{display:none}.hs-row{flex-direction:column}.mf{flex-wrap:wrap;padding:30px 20px 0!important}.mf>div:first-child{width:100%}}
+.pm{width:min(100%,250px);margin:0 auto;border:1px solid var(--ln);border-radius:26px;padding:14px;background:rgba(7,11,18,.9);display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.pmh{display:flex;align-items:center;gap:8px;font-size:11px}.pmh svg{width:16px;height:16px}.pmh .pill{margin-left:auto;font-size:8px;padding:3px 8px}
+.pmc canvas{width:100%;height:auto;border-radius:10px;display:block;background:var(--n1)}
+.pm .tray .tile{width:40px;height:40px;border-radius:10px}.pm .tray .tile img{width:24px;height:24px}
+.drop{border-style:dashed}
+table.t td{text-align:right;font-weight:700}
+.kick svg{width:16px;height:16px;vertical-align:-3px;margin-right:8px}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.pgrid .tile{width:100%;height:auto;aspect-ratio:1}.pgrid .tile img{width:62%;height:62%}.pgrid .tile.on{border-color:var(--gold);background:rgba(212,175,55,.12)}
+a>svg,.hint svg{width:16px;height:16px;flex-shrink:0}
+.pm{width:min(100%,270px)}
+.grid3>.glass{min-height:420px}
+
+.acc{cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;gap:10px;align-items:center}.acc::-webkit-details-marker{display:none}.acc::after{content:"+";margin-left:auto;color:var(--gold,#D4AF37);font-size:20px}details[open]>.acc::after{content:"\2212"}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);flex-wrap:wrap}.arow:last-child{border-bottom:0}.arow small{color:var(--mu);display:block;font-size:12px;margin-top:2px}.arow .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.arow select{min-height:34px;background:var(--n1);color:inherit;border:1px solid var(--ln);border-radius:8px;padding:0 8px}
+
+.shell{display:flex;gap:0;max-width:1200px;margin:0 auto;padding:0 24px 48px}.side{width:214px;flex-shrink:0;padding:12px 16px 12px 0;display:flex;flex-direction:column;gap:4px}
+.side a,.side .lock{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;font-size:13px;font-weight:600;color:#C9D0DB;border:1px solid transparent;text-decoration:none;cursor:pointer}
+.side a svg,.side .lock svg{width:18px;height:18px;flex-shrink:0;stroke:#9AA4B5}.side a.on{background:rgba(212,175,55,.12);color:#D4AF37;border-color:rgba(212,175,55,.35);font-weight:800}.side a.on svg{stroke:#D4AF37}
+.side .lock{opacity:.55;cursor:default}.side .lock em{margin-left:auto;font-style:normal;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--mu)}
+.main{flex:1;min-width:0;padding:8px 0 0 16px;display:flex;flex-direction:column;gap:20px}
+.who{position:relative}.who>button{background:none;border:0;color:#E5E9F0;font:700 12px Montserrat,sans-serif;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;padding:10px}.who .menu{position:absolute;right:0;top:100%;background:#0D1A32;border:1px solid var(--ln);border-radius:12px;padding:6px;min-width:160px;z-index:20}.who .menu a,.who .menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#E5E9F0;padding:10px 12px;border-radius:8px;font:600 13px Montserrat,sans-serif;cursor:pointer;text-decoration:none}.who .menu a:hover,.who .menu button:hover{background:rgba(255,255,255,.06)}
+.tbl{border:1px solid var(--ln);border-top:2px solid rgba(212,175,55,.7);border-radius:18px;background:var(--gl);overflow:hidden}
+.tr{display:grid;grid-template-columns:2.6fr 1fr 1fr 1fr 1.4fr;gap:12px;align-items:center;padding:14px 20px;border-top:1px solid var(--ln)}.tr.th{border-top:0;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--mu);padding:16px 20px}
+.tr .cp{display:flex;align-items:center;gap:14px;font-weight:800;min-width:0}.tr .cp img{width:62px;height:40px;border-radius:8px;object-fit:cover;border:1px solid var(--ln);background:#121B2B;flex-shrink:0}.tr .cp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr .ac{font-size:13px;color:#C9D0DB}.tr .ac a,.tr .ac button{color:inherit;background:none;border:0;font:inherit;cursor:pointer;text-decoration:none;padding:0}.tr .ac a:hover,.tr .ac button:hover{color:#D4AF37}
+.pill.off{color:#9AA4B5;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05)}
+.chart{width:100%;height:300px;display:block}.src{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--ln);font-size:13px;color:#C9D0DB}.src b{color:#fff}
+.lg{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:stretch}
+@media(max-width:900px){.shell{flex-direction:column;padding:0 16px 40px}.side{width:auto;flex-direction:row;overflow-x:auto;padding:4px 0 10px}.side a,.side .lock{white-space:nowrap;padding:10px 12px}.main{padding:0}.lg{grid-template-columns:1fr}.tr{grid-template-columns:1fr 1fr;gap:8px}.tr.th{display:none}.tr .cp{grid-column:1/-1}.tr .ac{grid-column:1/-1}}
+.lbox{max-width:440px;margin:34px auto}
+.lk{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:800 10px Montserrat,sans-serif;letter-spacing:1px;color:#9AA4B5;border:1px solid rgba(255,255,255,.16)}.lk svg{stroke:#9AA4B5}
+.locked{position:relative}.locked>*:not(:first-child){opacity:.45;pointer-events:none}
+.logo-slot{width:120px;height:80px;border:1px dashed rgba(212,175,55,.6);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mu);cursor:pointer;flex-shrink:0;overflow:hidden}.logo-slot img{max-width:100%;max-height:100%;object-fit:contain}
+.sub{border:1px solid var(--ln);border-radius:10px;background:rgba(255,255,255,.04);padding:12px 14px}
+.dns{display:grid;grid-template-columns:.8fr .8fr 2fr;border:1px solid var(--ln);border-radius:10px;overflow:hidden;font-size:12px}.dns>*{padding:9px 12px}.dns b{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);background:rgba(255,255,255,.04)}.dns span{font-weight:700;border-top:1px solid var(--ln);word-break:break-all}
+.sel{min-height:46px;background:var(--n1);color:#fff;border:1px solid var(--ln);border-radius:8px;padding:0 12px;font:600 14px Montserrat,sans-serif}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px;gap:4px}.seg button{background:none;border:0;color:#C9D0DB;padding:9px 16px;border-radius:999px;font:800 11px Montserrat,sans-serif;letter-spacing:1px;text-transform:uppercase;cursor:pointer}.seg button.on{background:rgba(212,175,55,.14);color:var(--gold)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}.plan{gap:12px;padding:22px}.plan.hi{border-color:rgba(212,175,55,.7)}.plan .pn{font-size:18px;font-weight:800}.plan .pp{font-size:26px;font-weight:900;color:var(--gold);white-space:nowrap}.plan .btn{margin-top:auto}.plan.cur .btn{opacity:.55;pointer-events:none}
+.ck{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}.ck li{position:relative;padding-left:24px;font-size:13px;color:#C9D0DB;line-height:1.4}.ck li::before{content:"";position:absolute;left:2px;top:3px;width:10px;height:6px;border-left:2px solid #4ADE80;border-bottom:2px solid #4ADE80;transform:rotate(-45deg)}
+@media(max-width:1000px){.plans{grid-template-columns:1fr 1fr}}@media(max-width:600px){.plans{grid-template-columns:1fr}}
+.frames{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.frames .fr{position:relative;border-radius:8px;overflow:hidden;background:repeating-conic-gradient(#1B2538 0% 25%,#121B2B 0% 50%) 0 0/12px 12px;aspect-ratio:1}.frames .fr img{width:100%;height:100%;object-fit:contain}.frames .fr button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(7,11,18,.8);color:#fff;cursor:pointer;font-size:13px;line-height:22px;padding:0}
+.fpick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.fpick button{width:54px;height:54px;border-radius:10px;border:1px solid var(--ln);background:repeating-conic-gradient(#1B2538 0% 25%,#121B2B 0% 50%) 0 0/10px 10px;padding:2px;cursor:pointer}.fpick button.on{border:2px solid var(--gold)}.fpick img{width:100%;height:100%;object-fit:contain}
+
+body.sys main{min-height:100vh}
+@media(max-width:600px){.kick,.pill,label.f,.btn-sm,.stat .l,.tr.th,.lk,.dns b,.seg button,.arow small,.tog{font-size:12px}.stat .l{letter-spacing:1.5px}}
+.backbar h1.bt{flex:1;font-size:15px;margin:0}</style>
+</head>
+<body class="page sys"><div class="keylight"></div>
+<header class="nav"><a href="/app" aria-label="WIRTIX Twibbon"><img src="/assets/img/logo.webp" alt="WIRTIX"></a><nav><span id="wPlan" class="pill on" hidden></span><div class="who"><button id="wBtn" aria-haspopup="true" aria-expanded="false"><span id="wName">Account</span> &#9662;</button><div id="wMenu" class="menu" hidden><a href="#account">Account</a><button id="wOut">Sign out</button></div></div></nav></header>
+<div class="shell">
+ <aside class="side"><a href="#campaigns" data-v="campaigns"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Campaigns</a><a href="#analytics" data-v="analytics"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17V10M13 17V6M18 17v-4"/></svg>Analytics</a><a href="#brand" data-v="brand"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Brand kit</a><a href="#billing" data-v="billing"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Plan &amp; billing</a><a href="#account" data-v="account"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Account</a></aside>
+ <main class="main">
+  <section id="vCampaigns" hidden class="stack" style="gap:20px">
+   <div class="row" style="justify-content:space-between;align-items:center"><div class="stack" style="gap:4px"><p class="kick">Dashboard</p><h1 style="font-size:clamp(26px,3vw,32px)">My campaigns</h1></div><a class="btn btn-gold" href="/create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New campaign</a></div>
+   <div class="row" style="align-items:stretch"><div class="stat"><div class="l"><svg width=16 height=16 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg> &nbsp;Total supporters</div><div class="v" id="dSup">0</div></div><div class="stat"><div class="l"><svg width=16 height=16 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> &nbsp;Downloads this week</div><div class="v" id="dWk">0</div></div><div class="stat"><div class="l"><svg width=16 height=16 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></svg> &nbsp;Live campaigns</div><div class="v" id="dLive">0</div></div></div>
+   <div class="tbl" id="dTbl"></div>
+  </section>
+  <section id="vAnalytics" hidden class="stack" style="gap:20px">
+   <div class="row" style="align-items:center;gap:16px"><img id="aThumb" alt="" style="width:92px;height:54px;border-radius:12px;object-fit:cover;border:1px solid var(--ln);background:#121B2B"><div class="stack" style="gap:4px;flex:1;min-width:0"><p class="kick">Analytics</p><select id="aSel" aria-label="Campaign" style="font:900 24px Montserrat,sans-serif;background:none;color:#fff;border:0;padding:0;max-width:100%"></select></div><span id="aSt" class="pill on">Live</span><button id="aCsv" class="btn btn-ghost btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> Export CSV</button><button id="aPdf" class="btn btn-ghost btn-sm">PDF report</button></div>
+   <div id="aLock" class="glass row" hidden style="justify-content:space-between"><div class="stack" style="gap:4px"><b>Full analytics is a Pro feature</b><span class="soft" style="font-size:13px">Plan Free hanya menampilkan jumlah supporter dan unduhan. Upgrade ke Pro atau beli Event Pass untuk grafik, sumber kunjungan, stiker populer, CSV, dan laporan PDF.</span></div><a class="btn btn-gold btn-sm" href="#billing">See plans</a></div>
+   <div class="row" style="align-items:stretch"><div class="stat"><div class="l">Supporters</div><div class="v" id="aSup">0</div></div><div class="stat"><div class="l">Downloads today</div><div class="v" id="aToday">0</div></div><div class="stat"><div class="l">Stickers used</div><div class="v" id="aStk">0</div></div></div>
+   <div class="lg" id="aFull"><div class="glass stack"><p class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Downloads per day</p><canvas id="aChart" class="chart"></canvas><p class="hint" id="aNote"></p></div>
+   <div class="glass stack"><p class="kick">Top sources</p><div id="aSrc"></div><p class="kick" style="margin-top:12px">Popular stickers</p><div id="aPop"></div></div></div>
+  </section>
+
+  <section id="vBrand" hidden class="stack" style="gap:20px">
+   <div class="stack" style="gap:4px"><p class="kick">Brand kit</p><h1 style="font-size:clamp(26px,3vw,32px)">Brand and domain</h1><p class="soft">Atur tampilan halaman kampanye agar sesuai brand Anda.</p></div>
+   <div class="grid2" style="gap:16px;align-items:start">
+    <div class="stack" style="gap:16px">
+     <div class="glass stack" data-need="pro"><div class="row" style="justify-content:space-between"><p class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Brand</p><span class="lk"><svg width=12 height=12 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>PRO</span></div>
+      <div class="row" style="align-items:flex-start;gap:16px;flex-wrap:nowrap"><label class="logo-slot" for="bLogoFile"><img id="bLogo" alt="" hidden><span id="bLogoTxt">Upload logo</span></label><input id="bLogoFile" type="file" accept="image/png" hidden>
+       <div class="stack" style="gap:8px;flex:1"><label class="f">Brand colour<span class="row" style="flex-wrap:nowrap;gap:8px"><input id="bColorPick" type="color" value="#D4AF37" style="width:48px;height:48px;padding:2px;border-radius:8px"><input id="bColor" type="text" maxlength="7" placeholder="#[hex]"></span></label></div></div>
+      <div class="sub stack" style="gap:4px"><label class="tog" style="min-height:28px"><input type="checkbox" id="bBadge"> Show "Powered by WIRTIX" badge</label><span class="hint">Di plan Free badge selalu tampil. Upgrade ke Pro untuk menghilangkannya.</span></div>
+      <label class="tog" data-need="business"><input type="checkbox" id="bWhite"> White-label (sembunyikan semua branding WIRTIX)</label>
+      <div class="row"><button id="bSave" class="btn btn-gold btn-sm">Save brand</button><button id="bLogoDel" class="btn btn-ghost btn-sm" hidden>Remove logo</button></div><div id="bMsg" class="err" role="alert"></div></div>
+     <div class="glass stack" data-need="business"><div class="row" style="justify-content:space-between"><p class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Custom domain</p><span class="lk"><svg width=12 height=12 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>BUSINESS</span></div>
+      <label class="f">Domain<input id="dHost" type="text" placeholder="twibbon.[brand].com" autocapitalize="none"></label>
+      <p class="hint">Tambahkan record ini di DNS domain Anda, lalu klik Verify. SSL aktif otomatis setelah domain terverifikasi.</p>
+      <div class="dns"><b>Type</b><b>Name</b><b>Target</b><span>CNAME</span><span id="dName">twibbon</span><span>twibbon-wirtix.netlify.app</span></div>
+      <div class="row" style="justify-content:space-between"><span id="dStatus" class="pill off">NOT SET</span><span class="row"><button id="dDel" class="btn btn-ghost btn-sm" hidden>Remove</button><button id="dSave" class="btn btn-ghost btn-sm">Save domain</button><button id="dVerify" class="btn btn-gold btn-sm" hidden>Verify domain</button></span></div><div id="dMsg" class="err" role="alert"></div></div>
+    </div>
+    <div class="stack" style="gap:16px">
+     <div class="glass stack" data-need="pro"><div class="row" style="justify-content:space-between"><p class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Export and reports</p><span class="lk"><svg width=12 height=12 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>PRO</span></div>
+      <p class="hint">Unduh data unduhan per hari, atau laporan PDF siap kirim ke klien.</p>
+      <select id="xSel" class="sel" aria-label="Campaign to export"></select>
+      <div class="row"><button id="xCsv" class="btn btn-ghost btn-sm">Export CSV</button><button id="xPdf" class="btn btn-ghost btn-sm">PDF report</button></div></div>
+     <div class="glass stack" data-need="business"><div class="row" style="justify-content:space-between"><p class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>API access</p><span class="lk"><svg width=12 height=12 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>BUSINESS</span></div>
+      <p class="hint">Ambil jumlah supporter dan unduhan dari sistem Anda sendiri. Simpan key ini seperti password.</p>
+      <div class="linkbox"><div class="v" id="kVal" style="font-family:monospace">No key yet</div></div>
+      <div class="row"><button id="kCopy" class="btn btn-ghost btn-sm" hidden>Copy</button><button id="kGen" class="btn btn-ghost btn-sm">Generate key</button></div>
+      <p class="hint">Endpoint: <code>GET /api/v1/campaigns</code> dengan header <code>Authorization: Bearer [key]</code>.</p></div>
+     <div class="glass stack" style="gap:8px"><p class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Multiple frames</p><p class="hint">Frame tambahan diatur per kampanye di halaman Manage, bukan di sini. Pro dan Event Pass: sampai 10 frame.</p></div>
+    </div></div>
+  </section>
+  <section id="vBilling" hidden class="stack" style="gap:20px">
+   <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="stack" style="gap:4px"><p class="kick">Plan and billing</p><h1 style="font-size:clamp(26px,3vw,32px)">Choose your plan</h1><p class="soft" id="plNow">Plan saat ini: Free. Tanpa iklan dan tanpa watermark di semua plan.</p></div>
+    <div class="seg" role="group" aria-label="Billing period"><button type="button" id="pmM" class="on">Monthly</button><button type="button" id="pmY">Annual &middot; hemat 33%</button></div></div>
+   <div id="plMsg" class="glass" hidden></div>
+   <div class="plans">
+    <div class="glass stack plan" id="cFree"><b class="pn">Free</b><div><div class="pp">Rp0</div><div class="hint">&nbsp;</div></div><p class="hint">Untuk mencoba dan kampanye kecil.</p><ul class="ck"><li>1 active campaign</li><li>1 frame per campaign</li><li>Own sticker pack</li><li>Supporter count</li><li>"Powered by WIRTIX" badge</li></ul><button class="btn btn-ghost btn-block" data-buy="free">Choose Free</button></div>
+    <div class="glass stack plan hi" id="cPro"><div class="row" style="justify-content:space-between"><b class="pn">Pro</b><span class="pill on">POPULAR</span></div><div><div class="pp" id="ppPro">Rp99.000</div><div class="hint" id="ppProPer">/ month</div></div><p class="hint" id="ppProSub">Rp790.000 per tahun. Untuk creator dan brand yang rutin bikin kampanye.</p><ul class="ck"><li>Unlimited campaigns</li><li>Up to 10 frames per campaign</li><li>Full analytics and CSV export</li><li>Brand logo and colour</li><li>Badge removable</li></ul><button class="btn btn-gold btn-block" data-buy="pro">Choose Pro</button></div>
+    <div class="glass stack plan" id="cPass"><b class="pn">Event Pass</b><div><div class="pp">Rp249.000</div><div class="hint">/ campaign</div></div><p class="hint">Sekali bayar. Semua fitur Pro untuk 1 kampanye selama 60 hari.</p><ul class="ck"><li>All Pro features, one campaign</li><li>Active for 60 days</li><li>PDF report after the event</li><li>No subscription</li></ul><button class="btn btn-ghost btn-block" data-buy="pass">Buy Event Pass</button></div>
+    <div class="glass stack plan" id="cBiz"><b class="pn">Business</b><div><div class="pp">Rp1,5 jt</div><div class="hint">/ month</div></div><p class="hint">Mulai dari. Untuk agensi, korporat, dan penyelenggara besar.</p><ul class="ck"><li>Everything in Pro</li><li>Custom domain</li><li>White-label, no WIRTIX branding</li><li>API access</li><li>Priority support via WhatsApp</li></ul><a class="btn btn-ghost btn-block" data-buy="biz" href="https://wa.me/?text=Halo%20WIRTIX%2C%20saya%20tertarik%20plan%20Business%20Twibbon" target="_blank" rel="noopener">Contact sales</a></div>
+   </div>
+   <p class="hint">Harga belum termasuk PPN. Pembayaran lewat checkout aman, plan aktif otomatis setelah bayar.</p>
+  </section>
+  <section id="vAccount" hidden class="stack" style="gap:20px;max-width:620px">
+   <div class="stack" style="gap:4px"><p class="kick">Account</p><h1 style="font-size:clamp(26px,3vw,32px)" id="acName"></h1><p class="soft" id="acUser"></p></div>
+   <div class="glass stack"><p class="kick">WhatsApp number</p><p class="hint">Dipakai untuk checkout dan dihubungi tim WIRTIX.</p><label class="f">Number<input id="phNum" type="tel" placeholder="0812xxxxxxxx" autocomplete="tel"></label><div id="phMsg" class="err" role="alert"></div><div class="row"><button id="phGo" class="btn btn-ghost btn-sm">Save number</button></div></div>
+   <div class="glass stack"><p class="kick">Change password</p><label class="f">Current password<input id="pCur" type="password" autocomplete="current-password"></label><label class="f">New password<input id="pNew" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter"></label><div id="pMsg" class="err" role="alert"></div><div class="row"><button id="pGo" class="btn btn-gold btn-sm">Save password</button></div></div>
+  </section>
+ </main></div>
+<dialog id="passDlg"><div class="stack"><h3>Buy Event Pass</h3><p class="soft" style="font-size:13px">Pilih kampanye yang akan mendapat semua fitur Pro selama 60 hari.</p><select id="passSel" class="sel" aria-label="Campaign for Event Pass"></select><div id="passMsg" class="err"></div><div class="row" style="justify-content:flex-end"><button id="passCancel" class="btn btn-ghost btn-sm" type="button">Cancel</button><button id="passGo" class="btn btn-gold btn-sm" type="button">Continue to checkout</button></div></div></dialog>
+<script src="/assets/js/common.js"></script><script src="/assets/js/app.js"></script></body></html>

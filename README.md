@@ -1,24 +1,29 @@
-# WIRTIX Twibbon (Phase 1)
+# WIRTIX Twibbon (Phase 1 to 3)
 
-Static pages + one Netlify Function + Netlify Blobs. No database, no extra accounts.
+Static pages + one Netlify Function (`/api/*`) + one Edge Function (campaign link previews) + Netlify Blobs. No external database.
 
-## Deploy (GitHub -> Netlify -> Cloudflare)
+## Pages
+- `/` home, `/create` create campaign, `/guidelines`, `/t/<slug>` supporter page, `/manage/<slug>/<token>` manage link
+- `/login` and `/app` client dashboard (Campaigns, Analytics, Brand kit, Plan & billing, Account)
+- `/admin` WIRTIX provider console, `/report?slug=` printable PDF report
 
-1. GitHub: New repository `wirtix-twibbon` (Private). Upload all files of this folder, keeping the folders (`public`, `netlify`, `netlify.toml`, `package.json`). Commit to `main`.
-2. Netlify: Add new site -> Import an existing project -> GitHub -> pick `wirtix-twibbon` -> Branch `main`.
-   Build command: leave empty. Publish directory: `public`. Functions directory: `netlify/functions` (read from netlify.toml). Deploy.
-3. Netlify: Site configuration -> Domain management -> Add a domain -> `twibbon.usewirtix.com`.
-4. Cloudflare DNS: add `CNAME`, name `twibbon`, target `<your-site>.netlify.app`, Proxy status **DNS only** (grey cloud).
-5. Back in Netlify, wait for the HTTPS certificate to be issued (a few minutes).
+## Environment variables (Netlify > Site configuration > Environment variables, mark as secret)
+| Key | Needed for |
+|---|---|
+| `ADMIN_PASSWORD` | Provider console login |
+| `SESSION_SECRET` | Admin and client sessions (32+ random characters) |
+| `TURNSTILE_SECRET` | Cloudflare Turnstile check on campaign creation (optional; off when empty) |
+| `PAYLABS_MERCHANT_ID`, `PAYLABS_BASE_URL`, `PAYLABS_PRIVATE_KEY`, `PAYLABS_PUBLIC_KEY` | Online checkout (Pro, Event Pass). Off when empty |
+| `NETLIFY_TOKEN` | Custom domains for Business clients. Off when empty |
 
-## Test after deploy
-Open `/guidelines`, download the 1:1 frame template, make a frame, create a campaign at `/create`, open the public link on your phone, add a photo, download.
-Save the manage link: it is the only way to edit the campaign.
+Paylabs notify URL: `https://twibbon.usewirtix.com/api/paylabs/notify`.
+
+## Plans
+Free: 1 live campaign per account, 1 frame, badge. Pro (Rp99.000/month, Rp790.000/year): unlimited campaigns, 10 frames, analytics, CSV, PDF, brand kit.
+Event Pass (Rp249.000, 60 days, one campaign): Pro features for that campaign. Business: set from the console; custom domain, white-label, API.
+Campaigns created with a manage link and no account keep working as before.
 
 ## Known limits
 - Counters use read-then-write: two supporters at the same instant can count as one.
-- No rate limiting or captcha yet. Add Cloudflare rules or Turnstile before a large public launch.
-- "Email it to me" opens the creator's mail app (mailto). No email service is connected.
-- Social preview (WhatsApp/X) of `/t/slug` shows the generic WIRTIX image, not the campaign frame.
+- Paylabs notification signature check follows the request-signing rule; confirm in the Paylabs sandbox before production.
 - Blobs only work on Netlify. Local testing needs `netlify dev`.
-- Phase 2 (provider console, abuse reports review) and Phase 3 are not built.
